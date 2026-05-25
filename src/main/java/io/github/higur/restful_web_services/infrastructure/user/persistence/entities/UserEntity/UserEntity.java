@@ -23,7 +23,7 @@ public class UserEntity {
 
     protected UserEntity(){}
 
-    private UserEntity(Long id, String name, String email, LocalDate birthDate){
+    public UserEntity(Long id, String name, String email, LocalDate birthDate){
         this.id = id;
         this.name = name;
         this.email = email;
