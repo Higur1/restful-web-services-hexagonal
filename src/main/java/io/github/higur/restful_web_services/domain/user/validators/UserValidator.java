@@ -1,4 +1,4 @@
-package io.github.higur.restful_web_services.domain.validators;
+package io.github.higur.restful_web_services.domain.user.validators;
 
 import java.time.LocalDate;
 import java.time.Period;

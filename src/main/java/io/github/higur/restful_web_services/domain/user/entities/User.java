@@ -1,6 +1,6 @@
-package io.github.higur.restful_web_services.domain.entities;
+package io.github.higur.restful_web_services.domain.user.entities;
 
-import io.github.higur.restful_web_services.domain.validators.UserValidator;
+import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
 
 import java.time.LocalDate;
 

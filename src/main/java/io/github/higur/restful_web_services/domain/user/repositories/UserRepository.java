@@ -1,6 +1,6 @@
-package io.github.higur.restful_web_services.domain.repositories;
+package io.github.higur.restful_web_services.domain.user.repositories;
 
-import io.github.higur.restful_web_services.domain.entities.User;
+import io.github.higur.restful_web_services.domain.user.entities.User;
 
 import java.util.List;
 import java.util.Optional;
