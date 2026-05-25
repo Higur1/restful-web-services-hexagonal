@@ -26,7 +26,7 @@ public class UserValidator {
         if(email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email is required.");
         }
-        if(!email.matches("^[\\\\w.+\\\\-]+@[\\\\w\\\\-]+\\\\.[a-zA-Z]{2,}$")){
+        if (!email.matches("^[\\w.+\\-]+@[\\w\\-]+\\.[a-zA-Z]{2,}$")) {
             throw new IllegalArgumentException("Invalid email format.");
         }
     }
