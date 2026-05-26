@@ -4,7 +4,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Update
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.UserNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 
 public class UpdateUser {
 

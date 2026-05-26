@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.UserNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 
 public class DeleteUser {
 

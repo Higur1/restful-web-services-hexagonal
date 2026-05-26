@@ -4,8 +4,8 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequest;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.application.user.usecases.*;
-import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
-import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
+import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;

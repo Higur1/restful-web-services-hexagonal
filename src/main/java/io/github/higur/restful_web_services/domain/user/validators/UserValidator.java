@@ -1,6 +1,6 @@
 package io.github.higur.restful_web_services.domain.user.validators;
 
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 
 import java.time.LocalDate;
 import java.time.Period;

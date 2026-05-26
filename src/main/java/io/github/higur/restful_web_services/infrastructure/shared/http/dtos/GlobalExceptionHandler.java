@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.infrastructure.shared.http.dtos;
 
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.DomainException;
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.UserNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

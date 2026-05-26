@@ -1,4 +1,4 @@
-package io.github.higur.restful_web_services.domain.user.shared.exceptions;
+package io.github.higur.restful_web_services.domain.shared.exceptions;
 
 public class UserNotFoundException extends DomainException{
     public UserNotFoundException(Long id){

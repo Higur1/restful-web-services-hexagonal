@@ -1,4 +1,4 @@
-package io.github.higur.restful_web_services.domain.user.shared.pagination;
+package io.github.higur.restful_web_services.domain.shared.pagination;
 
 import java.util.List;
 

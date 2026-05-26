@@ -2,8 +2,8 @@ package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
-import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
+import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
 
 public class GetAllUsers {
 

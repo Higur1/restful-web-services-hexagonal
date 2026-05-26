@@ -3,7 +3,7 @@ package io.github.higur.restful_web_services.infrastructure.user.http.controller
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.application.user.usecases.*;
-import io.github.higur.restful_web_services.domain.user.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
