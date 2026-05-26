@@ -11,15 +11,14 @@ public class User {
     private String email;
     private LocalDate birthDate;
 
-    public User(String name, String email, LocalDate birthDate) {
-        UserValidator.validate(name, email, birthDate);
+    public User(String name, String email, LocalDate birthDate, UserValidator validator) {
+        validator.validate(name, email, birthDate);
         this.name = name;
         this.email = email;
         this.birthDate = birthDate;
     }
 
     private User(Long id, String name, String email, LocalDate birthDate) {
-        UserValidator.validate(name, email, birthDate);
         this.id = id;
         this.name = name;
         this.email = email;
