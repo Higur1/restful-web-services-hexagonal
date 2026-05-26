@@ -7,6 +7,7 @@ import io.github.higur.restful_web_services.application.user.usecases.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -32,9 +33,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                createUser.execute(request)
-        );
+        var response = createUser.execute(request);
+        var location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     @GetMapping("/{id}")
