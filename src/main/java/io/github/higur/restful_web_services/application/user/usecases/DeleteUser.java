@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import io.github.higur.restful_web_services.domain.user.shared.exceptions.UserNotFoundException;
 
 public class DeleteUser {
 
@@ -13,7 +13,7 @@ public class DeleteUser {
 
     public void execute(Long id){
         repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found."));
+                .orElseThrow(() -> new UserNotFoundException(id));
 
         repository.deleteById(id);
     }

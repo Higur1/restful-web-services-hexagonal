@@ -3,9 +3,12 @@ package io.github.higur.restful_web_services.infrastructure.user.http.controller
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.application.user.usecases.*;
+import io.github.higur.restful_web_services.domain.user.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -17,6 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(UserController.class)
+@Import(GlobalExceptionHandler.class)
 class UserControllerTest {
 
     @Autowired
@@ -63,7 +67,7 @@ class UserControllerTest {
     @Test
     void shouldReturn400WhenRequestIsInvalid() {
         when(createUser.execute(any(CreateUserRequest.class)))
-                .thenThrow(new IllegalArgumentException("Name is required"));
+                .thenThrow(new DomainException("Name is required"));
 
         assertThat(mvc.post().uri("/users")
                 .contentType(MediaType.APPLICATION_JSON)

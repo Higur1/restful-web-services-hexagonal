@@ -4,7 +4,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Update
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import io.github.higur.restful_web_services.domain.user.shared.exceptions.UserNotFoundException;
 
 public class UpdateUser {
 
@@ -16,7 +16,7 @@ public class UpdateUser {
 
     public UserResponse execute(Long id, UpdateUserRequest request){
         repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found."));
+                .orElseThrow(() -> new UserNotFoundException(id));
 
         var updated = User.reconstitute(id, request.name(), request.email(), request.birthDate());
         var saved = repository.save(updated);
