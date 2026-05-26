@@ -10,12 +10,12 @@ public class PageResult<T> {
     private final long totalElements;
     private final int totalPages;
 
-    public PageResult(long totalElements, int totalPages, int size, int page, List<T> content) {
-        this.totalElements = totalElements;
-        this.totalPages = totalPages;
-        this.size = size;
-        this.page = page;
+    public PageResult(List<T> content, int page, int size, long totalElements) {
         this.content = content;
+        this.page = page;
+        this.size = size;
+        this.totalElements = totalElements;
+        this.totalPages = (int) Math.ceil((double) totalElements / size);
     }
 
     public List<T> getContent() {
