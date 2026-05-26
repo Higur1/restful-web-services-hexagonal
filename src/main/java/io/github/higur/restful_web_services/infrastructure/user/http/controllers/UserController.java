@@ -4,10 +4,11 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequest;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
 import io.github.higur.restful_web_services.application.user.usecases.*;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -33,13 +34,9 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request){
-        var response = createUser.execute(request);
-        var location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(response.id())
-                .toUri();
-        return ResponseEntity.created(location).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                createUser.execute(request)
+        );
     }
 
     @GetMapping("/{id}")
@@ -48,8 +45,11 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> findAll(){
-        return ResponseEntity.ok(getAllUsers.execute());
+    public ResponseEntity<PageResult<UserResponse>> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        var pageRequest = new PageRequest(page, size);
+        return ResponseEntity.ok(getAllUsers.execute(pageRequest));
     }
 
     @PutMapping("/{id}")
