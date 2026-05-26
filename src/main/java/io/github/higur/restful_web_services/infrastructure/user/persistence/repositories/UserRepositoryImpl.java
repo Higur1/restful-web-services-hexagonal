@@ -2,6 +2,8 @@ package io.github.higur.restful_web_services.infrastructure.user.persistence.rep
 
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
 import io.github.higur.restful_web_services.infrastructure.user.persistence.mapper.UserEntityMapper;
 import org.springframework.stereotype.Repository;
 
@@ -30,10 +32,13 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public List<User> findAll() {
-       return repository.findAll().stream()
-               .map(UserEntityMapper::toDomain)
-               .toList();
+    public PageResult<User> findAll(PageRequest pageRequest) {
+        var pageable = org.springframework.data.domain.PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
+        var page = repository.findAll(pageable);
+        var content = page.getContent().stream()
+                .map(UserEntityMapper::toDomain)
+                .toList();
+        return new PageResult<>(content, pageRequest.getPage(), pageRequest.getSize(), page.getTotalElements());
     }
 
     @Override
