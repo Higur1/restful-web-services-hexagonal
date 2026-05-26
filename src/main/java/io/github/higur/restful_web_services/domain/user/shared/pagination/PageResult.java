@@ -5,8 +5,8 @@ import java.util.List;
 public class PageResult<T> {
 
     private final List<T> content;
-    private int page;
-    private int size;
+    private final int page;
+    private final int size;
     private final long totalElements;
     private final int totalPages;
 

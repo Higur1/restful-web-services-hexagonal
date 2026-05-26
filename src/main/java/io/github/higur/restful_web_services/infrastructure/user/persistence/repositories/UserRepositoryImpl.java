@@ -7,7 +7,6 @@ import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRe
 import io.github.higur.restful_web_services.infrastructure.user.persistence.mapper.UserEntityMapper;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 @Repository

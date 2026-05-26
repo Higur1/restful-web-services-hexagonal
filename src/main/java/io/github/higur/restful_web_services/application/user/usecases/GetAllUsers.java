@@ -5,8 +5,6 @@ import io.github.higur.restful_web_services.domain.user.repositories.UserReposit
 import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
 
-import java.util.List;
-
 public class GetAllUsers {
 
     private final UserRepository repository;
