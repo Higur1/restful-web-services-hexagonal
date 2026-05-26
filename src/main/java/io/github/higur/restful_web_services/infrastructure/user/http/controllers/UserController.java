@@ -6,12 +6,15 @@ import io.github.higur.restful_web_services.application.user.dtos.response.UserR
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
+@Tag(name = "Users", description = "Endpoints for managing users")
 public class UserController {
 
     private final CreateUser createUser;
@@ -30,6 +33,7 @@ public class UserController {
         this.deleteUser = deleteUser;
     }
 
+    @Operation(summary = "Create a new user")
     @PostMapping
     public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(
@@ -37,11 +41,13 @@ public class UserController {
         );
     }
 
+    @Operation(summary = "Get a user by ID")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable Long id){
         return ResponseEntity.ok(getUserById.execute(id));
     }
 
+    @Operation(summary = "Get all users with pagination")
     @GetMapping
     public ResponseEntity<PageResult<UserResponse>> findAll(
             @RequestParam(defaultValue = "0") int page,
@@ -50,11 +56,13 @@ public class UserController {
         return ResponseEntity.ok(getAllUsers.execute(pageRequest));
     }
 
+    @Operation(summary = "Update a user")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable Long id, @RequestBody UpdateUserRequest request){
         return ResponseEntity.ok(updateUser.execute(id, request));
     }
 
+    @Operation(summary = "Delete a user")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id){
         deleteUser.execute(id);
