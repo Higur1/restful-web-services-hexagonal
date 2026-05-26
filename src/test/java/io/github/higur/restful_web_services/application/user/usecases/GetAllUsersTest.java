@@ -2,6 +2,8 @@ package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.user.shared.pagination.PageResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -27,29 +29,40 @@ public class GetAllUsersTest {
     }
 
     @Test
-    void shouldReturnAllUsers() {
+    void shouldReturnPagedUsers() {
         var users = List.of(
                 User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1)),
                 User.reconstitute(2L, "Jane Doe", "jane@example.com", LocalDate.of(1992, 5, 10))
         );
+        var pageRequest = new PageRequest(0, 10);
+        var pageResult = new PageResult<>(users, 0, 10, 2L);
 
-        when(repository.findAll()).thenReturn(users);
+        when(repository.findAll(any(PageRequest.class))).thenReturn(pageResult);
 
-        var response = getAllUsers.execute();
+        var response = getAllUsers.execute(pageRequest);
 
         assertNotNull(response);
-        assertEquals(2, response.size());
-        verify(repository, times(1)).findAll();
+        assertEquals(2, response.getContent().size());
+        assertEquals(0, response.getPage());
+        assertEquals(10, response.getSize());
+        assertEquals(2L, response.getTotalElements());
+        assertEquals(1, response.getTotalPages());
+        verify(repository, times(1)).findAll(any(PageRequest.class));
     }
 
     @Test
-    void shouldReturnEmptyListWhenNoUsers() {
-        when(repository.findAll()).thenReturn(List.of());
+    void shouldReturnEmptyPageWhenNoUsers() {
+        var pageRequest = new PageRequest(0, 10);
+        PageResult<User> pageResult = new PageResult<>(List.of(), 0, 10, 0L);
 
-        var response = getAllUsers.execute();
+        when(repository.findAll(any())).thenReturn(pageResult);
+
+        var response = getAllUsers.execute(pageRequest);
 
         assertNotNull(response);
-        assertTrue(response.isEmpty());
-        verify(repository, times(1)).findAll();
+        assertTrue(response.getContent().isEmpty());
+        assertEquals(0L, response.getTotalElements());
+        assertEquals(0, response.getTotalPages());
+        verify(repository, times(1)).findAll(any(PageRequest.class));
     }
 }
