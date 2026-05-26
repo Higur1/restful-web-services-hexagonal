@@ -46,13 +46,14 @@ class UserControllerTest {
         assertThat(mvc.post().uri("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                            "name": "John Doe",
-                            "email": "john@example.com",
-                            "birthDate": "1990-01-01"
-                        }
-                        """))
+                    {
+                        "name": "John Doe",
+                        "email": "john@example.com",
+                        "birthDate": "1990-01-01"
+                    }
+                    """))
                 .hasStatus(201)
+                .hasHeader("Location", "http://localhost/users/1")
                 .bodyJson()
                 .hasPathSatisfying("$.id", id -> assertThat(id).isEqualTo(1))
                 .hasPathSatisfying("$.name", name -> assertThat(name).isEqualTo("John Doe"))
