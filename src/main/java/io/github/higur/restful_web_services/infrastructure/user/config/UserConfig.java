@@ -21,8 +21,8 @@ public class UserConfig {
     }
 
     @Bean
-    public GetUserById getUserById(UserRepository repository) {
-        return new GetUserById(repository);
+    public GetUserById getUserById(UserRepository repository, MessageResolver messageResolver) {
+        return new GetUserById(repository, messageResolver);
     }
 
     @Bean
@@ -31,12 +31,12 @@ public class UserConfig {
     }
 
     @Bean
-    public UpdateUser updateUser(UserRepository repository, UserValidator validaor) {
-        return new UpdateUser(repository, validaor);
+    public UpdateUser updateUser(UserRepository repository, UserValidator validator, MessageResolver messageResolver) {
+        return new UpdateUser(repository, validator, messageResolver);
     }
 
     @Bean
-    public DeleteUser deleteUser(UserRepository repository) {
-        return new DeleteUser(repository);
+    public DeleteUser deleteUser(UserRepository repository, MessageResolver messageResolver) {
+        return new DeleteUser(repository, messageResolver);
     }
 }
