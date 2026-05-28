@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
@@ -15,9 +15,9 @@ public class CreateUser {
         this.validator = validator;
     }
 
-    public UserResponse execute(CreateUserRequest request){
+    public UserResponseV1 execute(CreateUserRequest request){
         var user = new User(request.name(), request.email(), request.birthDate(), validator);
         var saved = repository.save(user);
-        return new UserResponse(saved.getId(), saved.getName(), saved.getEmail(), saved.getBirthDate());
+        return new UserResponseV1(saved.getId(), saved.getName(), saved.getEmail(), saved.getBirthDate());
     }
 }
