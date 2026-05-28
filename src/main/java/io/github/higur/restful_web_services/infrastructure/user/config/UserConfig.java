@@ -1,7 +1,9 @@
 package io.github.higur.restful_web_services.infrastructure.user.config;
 
 import io.github.higur.restful_web_services.application.user.usecases.*;
+import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
+import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,8 +11,13 @@ import org.springframework.context.annotation.Configuration;
 public class UserConfig {
 
     @Bean
-    public CreateUser createUser(UserRepository repository) {
-        return new CreateUser(repository);
+    public UserValidator uservalidator(MessageResolver messageResolver){
+        return new UserValidator(messageResolver);
+    }
+
+    @Bean
+    public CreateUser createUser(UserRepository repository, UserValidator validator) {
+        return new CreateUser(repository, validator);
     }
 
     @Bean
@@ -24,8 +31,8 @@ public class UserConfig {
     }
 
     @Bean
-    public UpdateUser updateUser(UserRepository repository) {
-        return new UpdateUser(repository);
+    public UpdateUser updateUser(UserRepository repository, UserValidator validaor) {
+        return new UpdateUser(repository, validaor);
     }
 
     @Bean
