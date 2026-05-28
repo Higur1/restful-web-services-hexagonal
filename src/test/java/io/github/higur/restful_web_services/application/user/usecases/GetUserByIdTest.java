@@ -1,13 +1,15 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -15,17 +17,20 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class GetUserByIdTest {
 
     @Mock
     private UserRepository repository;
 
-    @InjectMocks
+    @Mock
+    MessageResolver messageResolver;
+
     private GetUserById getUserById;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+       getUserById = new GetUserById(repository, messageResolver);
     }
 
     @Test
@@ -44,9 +49,10 @@ public class GetUserByIdTest {
 
     @Test
     void shouldThrowWhenUserNotFound() {
+        when(messageResolver.resolve(any(), any())).thenReturn("error message");
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> getUserById.execute(1L));
+        assertThrows(UserNotFoundException.class, () -> getUserById.execute(1L));
         verify(repository, times(1)).findById(1L);
     }
 }
