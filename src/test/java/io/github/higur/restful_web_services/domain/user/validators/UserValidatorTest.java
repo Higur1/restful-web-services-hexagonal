@@ -1,4 +1,5 @@
 package io.github.higur.restful_web_services.domain.user.validators;
+import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,13 +19,11 @@ class UserValidatorTest {
     @Mock
     private MessageResolver messageResolver;
 
-    @Mock
     private UserValidator validator;
 
     @BeforeEach
     void setup(){
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        when(messageResolver.resolve(any(), any())).thenReturn("error message");
+        validator = new UserValidator(messageResolver);
     }
 
     @Test
@@ -36,56 +35,64 @@ class UserValidatorTest {
 
     @Test
     void shouldThrowWhenNameIsNull() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate(null, "john@example.com", LocalDate.of(1990, 1, 1))
         );
     }
 
     @Test
     void shouldThrowWhenNameIsBlank() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("  ", "john@example.com", LocalDate.of(1990, 1, 1))
         );
     }
 
     @Test
     void shouldThrowWhenNameIsTooShort() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("J", "john@example.com", LocalDate.of(1990, 1, 1))
         );
     }
 
     @Test
     void shouldThrowWhenEmailIsNull() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("John Doe", null, LocalDate.of(1990, 1, 1))
         );
     }
 
     @Test
     void shouldThrowWhenEmailIsInvalid() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("John Doe", "invalid-email", LocalDate.of(1990, 1, 1))
         );
     }
 
     @Test
     void shouldThrowWhenBirthDateIsNull() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("John Doe", "john@example.com", null)
         );
     }
 
     @Test
     void shouldThrowWhenBirthDateIsInTheFuture() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("John Doe", "john@example.com", LocalDate.now().plusDays(1))
         );
     }
 
     @Test
     void shouldThrowWhenUserIsUnderAge() {
-        assertThrows(IllegalArgumentException.class, () ->
+        when(messageResolver.resolve(any())).thenReturn("error message");
+        assertThrows(DomainException.class, () ->
                 validator.validate("John Doe", "john@example.com", LocalDate.now().minusYears(17))
         );
     }
