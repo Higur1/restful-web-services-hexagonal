@@ -1,6 +1,6 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
-import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
+import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
@@ -41,7 +41,7 @@ public class CreateUserTest {
 
         when(repository.save(any(User.class))).thenReturn(savedUser);
 
-        var request = new CreateUserRequest("John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
         var response = createUser.execute(request);
 
         assertNotNull(response);
@@ -54,7 +54,7 @@ public class CreateUserTest {
     @Test
     void shouldThrowWhenNameIsInvalid() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequest("J", "john@example.com", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("J", "john@example.com", LocalDate.of(1990, 1, 1));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));
@@ -63,7 +63,7 @@ public class CreateUserTest {
     @Test
     void shouldThrowWhenEmailIsInvalid() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequest("John Doe", "invalid-email", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("John Doe", "invalid-email", LocalDate.of(1990, 1, 1));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));
@@ -72,7 +72,7 @@ public class CreateUserTest {
     @Test
     void shouldThrowWhenUserIsUnderAge() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequest("John Doe", "john@example.com", LocalDate.now().minusYears(17));
+        var request = new CreateUserRequestV1("John Doe", "john@example.com", LocalDate.now().minusYears(17));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));

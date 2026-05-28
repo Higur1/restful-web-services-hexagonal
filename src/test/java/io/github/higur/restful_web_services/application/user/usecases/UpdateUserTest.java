@@ -1,6 +1,6 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
-import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequest;
+import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
@@ -38,7 +38,7 @@ public class UpdateUserTest {
     @Test
     void shouldUpdateUserSuccessfully() {
         var existing = User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
-        var request = new UpdateUserRequest("John Updated", "john.updated@example.com", LocalDate.of(1990, 1, 1));
+        var request = new UpdateUserRequestV1("John Updated", "john.updated@example.com", LocalDate.of(1990, 1, 1));
         var updated = User.reconstitute(1L, "John Updated", "john.updated@example.com", LocalDate.of(1990, 1, 1));
 
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
@@ -56,7 +56,7 @@ public class UpdateUserTest {
     @Test
     void shouldThrowWhenUserNotFound() {
         when(messageResolver.resolve(any(), any())).thenReturn("error message");
-        var request = new UpdateUserRequest("John Updated", "john.updated@example.com", LocalDate.of(1990, 1, 1));
+        var request = new UpdateUserRequestV1("John Updated", "john.updated@example.com", LocalDate.of(1990, 1, 1));
 
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
@@ -68,7 +68,7 @@ public class UpdateUserTest {
     void shouldThrowWhenNameIsInvalid() {
         when(messageResolver.resolve(any())).thenReturn("error message");
         var existing = User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
-        var request = new UpdateUserRequest("J", "john@example.com", LocalDate.of(1990, 1, 1));
+        var request = new UpdateUserRequestV1("J", "john@example.com", LocalDate.of(1990, 1, 1));
 
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
 

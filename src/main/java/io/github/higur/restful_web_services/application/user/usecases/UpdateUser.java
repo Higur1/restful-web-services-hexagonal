@@ -1,6 +1,6 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
-import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequest;
+import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
@@ -20,7 +20,7 @@ public class UpdateUser {
         this.messageResolver = messageResolver;
     }
 
-    public UserResponseV1 execute(Long id, UpdateUserRequest request){
+    public UserResponseV1 execute(Long id, UpdateUserRequestV1 request){
         repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
 
