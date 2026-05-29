@@ -1,0 +1,88 @@
+package io.github.higur.restful_web_services.infrastructure.user.http.controllers;
+
+import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
+import io.github.higur.restful_web_services.application.user.usecases.*;
+import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.GlobalExceptionHandler;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+@WebMvcTest(UserControllerV2.class)
+@Import(GlobalExceptionHandler.class)
+public class UserControllerV2Test {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private CreateUser createUser;
+
+    @MockitoBean
+    private GetUserById getUserById;
+
+    @MockitoBean
+    private GetAllUsers getAllUsers;
+
+    @MockitoBean
+    private UpdateUser updateUser;
+
+    @MockitoBean
+    private DeleteUser deleteUser;
+
+    @Test
+    void shouldCreateUserAndReturn201() {
+        var v1Response = new UserResponseV1(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+
+        when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(v1Response);
+
+        assertThat(mvc.post().uri("/api/v2/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "firstName": "John",
+                            "lastName": "Doe",
+                            "email": "john@example.com",
+                            "birthDate": "1990-01-01"
+                        }
+                        """))
+                .hasStatus(201)
+                .bodyJson()
+                .hasPathSatisfying(
+                        "$.firstName", firstName ->
+                                assertThat(firstName).isEqualTo("John"))
+                .hasPathSatisfying("$.lastName", lastName ->
+                        assertThat(lastName).isEqualTo("Doe"))
+                .hasPathSatisfying("$.email", email ->
+                        assertThat(email).isEqualTo("john@example.com"));
+    }
+
+    @Test
+    void shouldReturn400WhenRequestIsInvalid() {
+        when(createUser.execute(any(CreateUserRequestV1.class)))
+                .thenThrow(new DomainException("Name is required"));
+
+        assertThat(mvc.post().uri("/api/v2/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                "firstName": "",
+                                "lastName": "",
+                                "email": "john@example.com",
+                                "birthDate": "1990-01-01"
+                            }
+                        """))
+                .hasStatus(400);
+    }
+}
