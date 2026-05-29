@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.infrastructure.user.http.controllers;
 
-import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
+import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.GlobalExceptionHandler;
@@ -19,9 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@WebMvcTest(UserController.class)
+@WebMvcTest(UserControllerV1.class)
 @Import(GlobalExceptionHandler.class)
-class UserControllerTest {
+class UserControllerV1Test {
 
     @Autowired
     private MockMvcTester mvc;
@@ -43,11 +43,11 @@ class UserControllerTest {
 
     @Test
     void shouldCreateUserAndReturn201() {
-        var response = new UserResponse(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var response = new UserResponseV1(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
 
-        when(createUser.execute(any(CreateUserRequest.class))).thenReturn(response);
+        when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(response);
 
-        assertThat(mvc.post().uri("/users")
+        assertThat(mvc.post().uri("/api/v1/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
             {
@@ -65,10 +65,10 @@ class UserControllerTest {
 
     @Test
     void shouldReturn400WhenRequestIsInvalid() {
-        when(createUser.execute(any(CreateUserRequest.class)))
+        when(createUser.execute(any(CreateUserRequestV1.class)))
                 .thenThrow(new DomainException("Name is required"));
 
-        assertThat(mvc.post().uri("/users")
+        assertThat(mvc.post().uri("/api/v1/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
