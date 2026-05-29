@@ -1,8 +1,8 @@
 package io.github.higur.restful_web_services.infrastructure.user.http.controllers;
 
-import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequest;
-import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequest;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponse;
+import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
+import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
@@ -13,9 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/users")
-@Tag(name = "Users", description = "Endpoints for managing users")
-public class UserController {
+@RequestMapping("/api/v1/users")
+@Tag(name = "Users V1", description = "Endpoints for managing users - V1")
+public class UserControllerV1 {
 
     private final CreateUser createUser;
     private final GetUserById getUserById;
@@ -23,9 +23,9 @@ public class UserController {
     private final UpdateUser updateUser;
     private final DeleteUser deleteUser;
 
-    public UserController(CreateUser createUser, GetUserById getUserById,
-                          GetAllUsers getAllUsers, UpdateUser updateUser,
-                          DeleteUser deleteUser) {
+    public UserControllerV1(CreateUser createUser, GetUserById getUserById,
+                            GetAllUsers getAllUsers, UpdateUser updateUser,
+                            DeleteUser deleteUser) {
         this.createUser = createUser;
         this.getUserById = getUserById;
         this.getAllUsers = getAllUsers;
@@ -35,7 +35,7 @@ public class UserController {
 
     @Operation(summary = "Create a new user")
     @PostMapping
-    public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request){
+    public ResponseEntity<UserResponseV1> create(@RequestBody CreateUserRequestV1 request){
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 createUser.execute(request)
         );
@@ -43,13 +43,13 @@ public class UserController {
 
     @Operation(summary = "Get a user by ID")
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> findById(@PathVariable Long id){
+    public ResponseEntity<UserResponseV1> findById(@PathVariable Long id){
         return ResponseEntity.ok(getUserById.execute(id));
     }
 
     @Operation(summary = "Get all users with pagination")
     @GetMapping
-    public ResponseEntity<PageResult<UserResponse>> findAll(
+    public ResponseEntity<PageResult<UserResponseV1>> findAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         var pageRequest = new PageRequest(page, size);
@@ -58,7 +58,7 @@ public class UserController {
 
     @Operation(summary = "Update a user")
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponse> update(@PathVariable Long id, @RequestBody UpdateUserRequest request){
+    public ResponseEntity<UserResponseV1> update(@PathVariable Long id, @RequestBody UpdateUserRequestV1 request){
         return ResponseEntity.ok(updateUser.execute(id, request));
     }
 
