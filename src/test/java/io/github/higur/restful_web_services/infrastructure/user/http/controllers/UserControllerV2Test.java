@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -48,44 +49,51 @@ public class UserControllerV2Test {
 
         when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(v1Response);
 
-        assertThat(mvc.post().uri("/api/v2/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "firstName": "John",
-                            "lastName": "Doe",
-                            "email": "john@example.com",
-                            "birthDate": "1990-01-01"
-                        }
-                        """))
-                .hasStatus(201)
-                .bodyJson()
-                .hasPathSatisfying(
-                        "$.firstName", firstName ->
-                                assertThat(firstName).isEqualTo("John"))
-                .hasPathSatisfying("$.lastName", lastName ->
-                        assertThat(lastName).isEqualTo("Doe"))
-                .hasPathSatisfying("$.email", email ->
-                        assertThat(email).isEqualTo("john@example.com"))
-                .hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v2/users/1"))
-                .hasPathSatisfying("$._links.delete.href", href -> assertThat(href).asString().contains("/api/v2/users/1"));
+        assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("""
+                {
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "email": "john@example.com",
+                    "birthDate": "1990-01-01"
+                }
+                """)).hasStatus(201).bodyJson().hasPathSatisfying("$.firstName", firstName -> assertThat(firstName).isEqualTo("John")).hasPathSatisfying("$.lastName", lastName -> assertThat(lastName).isEqualTo("Doe")).hasPathSatisfying("$.email", email -> assertThat(email).isEqualTo("john@example.com")).hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v2/users/1")).hasPathSatisfying("$._links.delete.href", href -> assertThat(href).asString().contains("/api/v2/users/1"));
     }
 
     @Test
     void shouldReturn400WhenRequestIsInvalid() {
-        when(createUser.execute(any(CreateUserRequestV1.class)))
-                .thenThrow(new DomainException("Name is required"));
+        when(createUser.execute(any(CreateUserRequestV1.class))).thenThrow(new DomainException("Name is required"));
 
-        assertThat(mvc.post().uri("/api/v2/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                            {
-                                "firstName": "",
-                                "lastName": "",
-                                "email": "john@example.com",
-                                "birthDate": "1990-01-01"
-                            }
-                        """))
-                .hasStatus(400);
+        assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("""
+                    {
+                        "firstName": "",
+                        "lastName": "",
+                        "email": "john@example.com",
+                        "birthDate": "1990-01-01"
+                    }
+                """)).hasStatus(400);
+    }
+
+    @Test
+    void shouldReturn409WhenEmailAlreadyExists() {
+        when(createUser.execute(any(CreateUserRequestV1.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
+
+        assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("""
+                {
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "email": "john@example.com",
+                    "birthDate": "1990-01-01"
+                }
+                """)).hasStatus(409);
+    }
+
+    @Test
+    void shouldReturn400WhenRequestBodyIsMalformed() {
+        assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("invalid json")).hasStatus(400);
+    }
+
+    @Test
+    void shouldReturn405WhenMethodNotAllowed() {
+        assertThat(mvc.patch().uri("/api/v2/users")).hasStatus(405);
     }
 }
