@@ -1,6 +1,7 @@
 package io.github.higur.restful_web_services.infrastructure.user.http.assemblers;
 
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV2;
+import io.github.higur.restful_web_services.infrastructure.user.http.controllers.UserControllerV1;
 import io.github.higur.restful_web_services.infrastructure.user.http.controllers.UserControllerV2;
 import org.jspecify.annotations.NonNull;
 import org.springframework.hateoas.EntityModel;
@@ -16,7 +17,7 @@ public class UserModelAssemblerV2 implements RepresentationModelAssembler<UserRe
     public EntityModel<UserResponseV2> toModel(@NonNull UserResponseV2 user) {
         return EntityModel.of(user,
                 linkTo(methodOn(UserControllerV2.class).findById(user.id())).withSelfRel(),
-                linkTo(methodOn(UserControllerV2.class).findAll(0, 10)).withRel("users"),
+                linkTo(methodOn(UserControllerV1.class).findAll(0, 10)).withRel("all-users"),
                 linkTo(methodOn(UserControllerV2.class).delete(user.id())).withRel("delete")
         );
     }
