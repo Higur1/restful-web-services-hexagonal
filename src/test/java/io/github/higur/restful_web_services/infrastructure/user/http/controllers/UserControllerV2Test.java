@@ -5,6 +5,7 @@ import io.github.higur.restful_web_services.application.user.dtos.response.UserR
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.GlobalExceptionHandler;
+import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -20,7 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(UserControllerV2.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, UserModelAssemblerV2.class})
 public class UserControllerV2Test {
 
     @Autowired
@@ -65,7 +66,9 @@ public class UserControllerV2Test {
                 .hasPathSatisfying("$.lastName", lastName ->
                         assertThat(lastName).isEqualTo("Doe"))
                 .hasPathSatisfying("$.email", email ->
-                        assertThat(email).isEqualTo("john@example.com"));
+                        assertThat(email).isEqualTo("john@example.com"))
+                .hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v2/users/1"))
+                .hasPathSatisfying("$._links.delete.href", href -> assertThat(href).asString().contains("/api/v2/users/1"));
     }
 
     @Test
