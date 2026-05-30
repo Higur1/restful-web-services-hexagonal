@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -51,12 +52,12 @@ class UserControllerV1Test {
         assertThat(mvc.post().uri("/api/v1/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-            {
-                "name": "John Doe",
-                "email": "john@example.com",
-                "birthDate": "1990-01-01"
-            }
-            """))
+                        {
+                            "name": "John Doe",
+                            "email": "john@example.com",
+                            "birthDate": "1990-01-01"
+                        }
+                        """))
                 .hasStatus(201)
                 .bodyJson()
                 .hasPathSatisfying("$.id", id -> assertThat(id).isEqualTo(1))
@@ -81,5 +82,36 @@ class UserControllerV1Test {
                         }
                         """))
                 .hasStatus(400);
+    }
+
+    @Test
+    void shouldReturn409WhenEmailAlreadyExists() {
+        when(createUser.execute(any(CreateUserRequestV1.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate key"));
+
+        assertThat(mvc.post().uri("/api/v1/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "name": "John Doe",
+                            "email": "john@example.com",
+                            "birthDate": "1990-01-01"
+                        }
+                        """))
+                .hasStatus(409);
+    }
+
+    @Test
+    void shouldReturn400WhenRequestBodyIsMalformed() {
+        assertThat(mvc.post().uri("/api/v1/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("invalid json"))
+                .hasStatus(400);
+    }
+
+    @Test
+    void shouldReturn405WhenMethodNotAllowed() {
+        assertThat(mvc.patch().uri("/api/v1/users"))
+                .hasStatus(405);
     }
 }
