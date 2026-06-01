@@ -23,31 +23,31 @@ public class UserValidator {
 
     private void validateName(String name){
         if(name == null || name.isBlank()){
-            throw new DomainException(messageResolver.resolve("Name is required."));
+            throw new DomainException(messageResolver.resolve("user.name.required"));
         }
         if(name.length() < 2){
-            throw new DomainException(messageResolver.resolve("The name must have at least 2 characters."));
+            throw new DomainException(messageResolver.resolve("user.name.min.length"));
         }
     }
 
     private void validateEmail(String email){
         if(email == null || email.isBlank()) {
-            throw new DomainException(messageResolver.resolve("Email is required."));
+            throw new DomainException(messageResolver.resolve("user.email.required"));
         }
         if (!email.matches("^[\\w.+\\-]+@[\\w\\-]+\\.[a-zA-Z]{2,}$")) {
-            throw new DomainException(messageResolver.resolve("Invalid email format."));
+            throw new DomainException(messageResolver.resolve("user.email.invalid"));
         }
     }
 
     private void validateBirthDate(LocalDate birthDate){
         if(birthDate == null){
-            throw new DomainException(messageResolver.resolve("Date of birth is required."));
+            throw new DomainException(messageResolver.resolve("user.birthdate.required"));
         }
         if(birthDate.isAfter(LocalDate.now())){
-            throw new DomainException(messageResolver.resolve("Date of birth cannot be in the future."));
+            throw new DomainException(messageResolver.resolve("user.birthdate.future"));
         }
         if(Period.between(birthDate, LocalDate.now()).getYears() < MINIMUM_AGE){
-            throw new DomainException(messageResolver.resolve("User must be at least 18 years old."));
+            throw new DomainException(messageResolver.resolve("user.birthdate.min.age"));
         }
     }
 }
