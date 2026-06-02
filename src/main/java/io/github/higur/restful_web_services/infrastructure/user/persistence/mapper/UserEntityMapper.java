@@ -6,10 +6,28 @@ import io.github.higur.restful_web_services.infrastructure.user.persistence.enti
 public class UserEntityMapper {
 
     public static UserEntity toEntity(User user){
-        return new UserEntity(user.getId(), user.getName(), user.getEmail(), user.getBirthDate());
+        return new UserEntity(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPassword(),
+                user.getPhone(),
+                user.getBirthDate(),
+                user.getRole(),
+                user.isActive()
+        );
     }
 
     public static User toDomain(UserEntity entity){
-        return User.reconstitute(entity.getId(), entity.getName(), entity.getEmail(), entity.getBirthDate());
+        return User.reconstitute(
+                entity.getId(),
+                entity.getName(),
+                entity.getEmail(),
+                entity.getPassword(),
+                entity.getPhone(),
+                entity.getBirthDate(),
+                entity.getRole(),
+                entity.isActivate()
+        );
     }
 }
