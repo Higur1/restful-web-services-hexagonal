@@ -8,6 +8,7 @@ import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest
 import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV1;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.apache.catalina.connector.Response;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
@@ -26,17 +27,19 @@ public class UserControllerV1 {
     private final GetUserById getUserById;
     private final GetAllUsers getAllUsers;
     private final UpdateUser updateUser;
-    private final DeleteUser deleteUser;
+    private final DeactivateUser deactivateUser;
+    private final ActivateUser activateUser;
     private final UserModelAssemblerV1 assemblerV1;
 
     public UserControllerV1(CreateUser createUser, GetUserById getUserById,
                             GetAllUsers getAllUsers, UpdateUser updateUser,
-                            DeleteUser deleteUser, UserModelAssemblerV1 assemblerV1) {
+                            DeactivateUser deactivateUser, ActivateUser activateUser, UserModelAssemblerV1 assemblerV1) {
         this.createUser = createUser;
         this.getUserById = getUserById;
         this.getAllUsers = getAllUsers;
         this.updateUser = updateUser;
-        this.deleteUser = deleteUser;
+        this.deactivateUser = deactivateUser;
+        this.activateUser = activateUser;
         this.assemblerV1 = assemblerV1;
     }
 
@@ -83,10 +86,16 @@ public class UserControllerV1 {
         return ResponseEntity.ok(assemblerV1.toModel(response));
     }
 
-    @Operation(summary = "Delete a user")
+    @Operation(summary = "Deactivate a user")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        deleteUser.execute(id);
+    public ResponseEntity<Void> deactivate(@PathVariable Long id) {
+        deactivateUser.execute(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate a user")
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<EntityModel<UserResponseV1>> activate(@PathVariable Long id){
+        return ResponseEntity.ok(assemblerV1.toModel(activateUser.execute(id)));
     }
 }
