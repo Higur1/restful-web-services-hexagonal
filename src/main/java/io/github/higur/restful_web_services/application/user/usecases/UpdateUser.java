@@ -21,18 +21,34 @@ public class UpdateUser {
     }
 
     public UserResponseV1 execute(Long id, UpdateUserRequestV1 request){
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
 
-        validator.validate(request.name(), request.email(), request.birthDate());
+        validator.validate(
+                request.name(),
+                request.email(),
+                request.phone(),
+                request.birthDate()
+        );
 
-        var updated = User.reconstitute(id, request.name(), request.email(), request.birthDate());
+        var updated = User.reconstitute(
+                id,
+                request.name(),
+                request.email(),
+                existing.getPassword(),
+                request.phone(),
+                request.birthDate(),
+                existing.getRole(),
+                existing.isActive());
         var saved = repository.save(updated);
         return new UserResponseV1(
                 saved.getId(),
                 saved.getName(),
                 saved.getEmail(),
-                saved.getBirthDate()
+                saved.getPhone(),
+                saved.getBirthDate(),
+                saved.getRole(),
+                saved.isActive()
         );
     }
 }
