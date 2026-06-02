@@ -21,6 +21,14 @@ public class GetUserById {
     public UserResponseV1 execute(Long id){
         var user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
-        return new UserResponseV1(user.getId(), user.getName(), user.getEmail(), user.getBirthDate());
+        return new UserResponseV1(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getBirthDate(),
+                user.getRole(),
+                user.isActive()
+        );
     }
 }
