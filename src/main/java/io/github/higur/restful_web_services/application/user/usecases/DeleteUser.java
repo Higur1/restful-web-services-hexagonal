@@ -17,6 +17,6 @@ public class DeleteUser {
     public void execute(Long id){
         repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
-        repository.deleteById(id);
+        repository.deactivate(id);
     }
 }
