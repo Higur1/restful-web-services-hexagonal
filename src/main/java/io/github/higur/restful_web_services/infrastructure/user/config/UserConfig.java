@@ -6,6 +6,8 @@ import io.github.higur.restful_web_services.domain.user.repositories.UserReposit
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class UserConfig {
@@ -16,8 +18,13 @@ public class UserConfig {
     }
 
     @Bean
-    public CreateUser createUser(UserRepository repository, UserValidator validator) {
-        return new CreateUser(repository, validator);
+    public PasswordEncoder passwordEncoder(){
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public CreateUser createUser(UserRepository repository, UserValidator validator, PasswordEncoder passwordEncoder) {
+        return new CreateUser(repository, validator, passwordEncoder);
     }
 
     @Bean
@@ -36,7 +43,12 @@ public class UserConfig {
     }
 
     @Bean
-    public DeleteUser deleteUser(UserRepository repository, MessageResolver messageResolver) {
-        return new DeleteUser(repository, messageResolver);
+    public DeactivateUser deactivateUser(UserRepository repository, MessageResolver messageResolver){
+        return new DeactivateUser(repository, messageResolver);
+    }
+
+    @Bean
+    public ActivateUser activateUser(UserRepository repository, MessageResolver messageResolver){
+        return new ActivateUser(repository, messageResolver);
     }
 }
