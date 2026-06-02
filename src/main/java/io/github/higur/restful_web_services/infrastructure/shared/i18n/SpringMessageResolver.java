@@ -5,6 +5,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.util.Locale;
+
 @Component
 public class SpringMessageResolver implements MessageResolver {
 
@@ -17,5 +19,10 @@ public class SpringMessageResolver implements MessageResolver {
     @Override
     public String resolve(String key, Object... args) {
         return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
+    @Override
+    public Locale getCurrentLocale() {
+        return LocaleContextHolder.getLocale();
     }
 }
