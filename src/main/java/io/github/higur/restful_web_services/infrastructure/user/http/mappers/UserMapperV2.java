@@ -11,17 +11,36 @@ public class UserMapperV2 {
 
     public static UserResponseV2 toResponse(UserResponseV1 user){
         var names = splitName(user.name());
-        return new UserResponseV2(user.id(), names[0], names[1], user.email(), user.birthDate());
+        return new UserResponseV2(
+                user.id(),
+                names[0],
+                names[1],
+                user.email(),
+                user.phone(),
+                user.birthDate(),
+                user.role(),
+                user.active()
+        );
     }
 
     public static CreateUserRequestV1 toV1Request(CreateUserRequestV2 request){
         var name = request.firstName() + " " + request.lastName();
-        return new CreateUserRequestV1(name, request.email(), request.birthDate());
+        return new CreateUserRequestV1(
+                name,
+                request.email(),
+                request.password(),
+                request.phone(),
+                request.birthDate());
     }
 
     public static UpdateUserRequestV1 toV1Request(UpdateUserRequestV2 request){
         var name = request.firstName() + " " + request.lastName();
-        return new UpdateUserRequestV1(name, request.email(), request.birthDate());
+        return new UpdateUserRequestV1(
+                name,
+                request.email(),
+                request.phone(),
+                request.birthDate()
+        );
     }
 
     private static String[] splitName(String name){
