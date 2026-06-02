@@ -5,6 +5,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Update
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV2;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
+import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV2;
 import io.github.higur.restful_web_services.infrastructure.user.http.mappers.UserMapperV2;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,17 +28,20 @@ public class UserControllerV2 {
     private final GetUserById getUserById;
     private final GetAllUsers getAllUsers;
     private final UpdateUser updateUser;
-    private final DeleteUser deleteUser;
+    private final DeactivateUser deactivateUser;
+    private final ActivateUser activateUser;
     private final UserModelAssemblerV2 assemblerV2;
 
     public UserControllerV2(CreateUser createUser, GetUserById getUserById,
                             GetAllUsers getAllUsers, UpdateUser updateUser,
-                            DeleteUser deleteUser, UserModelAssemblerV2 assemblerV2) {
+                            DeactivateUser deactivateUser, ActivateUser activateUser,
+                            UserModelAssemblerV2 assemblerV2) {
         this.createUser = createUser;
         this.getUserById = getUserById;
         this.getAllUsers = getAllUsers;
         this.updateUser = updateUser;
-        this.deleteUser = deleteUser;
+        this.deactivateUser = deactivateUser;
+        this.activateUser = activateUser;
         this.assemblerV2 = assemblerV2;
     }
 
@@ -84,10 +88,16 @@ public class UserControllerV2 {
         return ResponseEntity.ok(assemblerV2.toModel(UserMapperV2.toResponse(response)));
     }
 
-    @Operation(summary = "Delete a user")
+    @Operation(summary = "Deactivate a user")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        deleteUser.execute(id);
+    public ResponseEntity<Void> deactivate(@PathVariable Long id) {
+        deactivateUser.execute(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate a user")
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<EntityModel<UserResponseV2>> activate(@PathVariable Long id){
+        return ResponseEntity.ok(assemblerV2.toModel(UserMapperV2.toResponse(activateUser.execute(id))));
     }
 }
