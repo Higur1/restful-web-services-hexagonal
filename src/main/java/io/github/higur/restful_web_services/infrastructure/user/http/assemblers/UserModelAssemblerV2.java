@@ -17,8 +17,9 @@ public class UserModelAssemblerV2 implements RepresentationModelAssembler<UserRe
     public EntityModel<UserResponseV2> toModel(@NonNull UserResponseV2 user) {
         return EntityModel.of(user,
                 linkTo(methodOn(UserControllerV2.class).findById(user.id())).withSelfRel(),
-                linkTo(methodOn(UserControllerV1.class).findAll(0, 10)).withRel("all-users"),
-                linkTo(methodOn(UserControllerV2.class).delete(user.id())).withRel("delete")
+                linkTo(methodOn(UserControllerV2.class).findAll(0, 10)).withRel("all-users"),
+                linkTo(methodOn(UserControllerV2.class).deactivate(user.id())).withRel("deactivate"),
+                linkTo(methodOn(UserControllerV2.class).activate(user.id())).withRel("activate")
         );
     }
 }
