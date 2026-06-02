@@ -41,7 +41,12 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public void deleteById(Long id) {
-        repository.deleteById(id);
+    public void deactivate(Long id){
+        repository.deactivate(id);
+    }
+
+    @Override
+    public void activate(Long id){
+        repository.activate(id);
     }
 }
