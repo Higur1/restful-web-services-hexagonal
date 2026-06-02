@@ -11,4 +11,5 @@ public interface UserRepository {
     Optional<User> findById(Long id);
     PageResult<User> findAll(PageRequest pageRequest);
     void deactivate(Long id);
+    void activate(Long id);
 }
