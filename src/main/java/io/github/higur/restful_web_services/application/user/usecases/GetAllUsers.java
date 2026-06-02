@@ -16,7 +16,15 @@ public class GetAllUsers {
     public PageResult<UserResponseV1> execute(PageRequest pageRequest){
         var page = repository.findAll(pageRequest);
         var content = page.getContent().stream()
-                .map(user -> new UserResponseV1(user.getId(), user.getName(), user.getEmail(), user.getBirthDate()))
+                .map(user -> new UserResponseV1(
+                        user.getId(),
+                        user.getName(),
+                        user.getEmail(),
+                        user.getPhone(),
+                        user.getBirthDate(),
+                        user.getRole(),
+                        user.isActive()
+                ))
                 .toList();
         return new PageResult<>(content, page.getPage(), page.getSize(), page.getTotalElements());
     }
