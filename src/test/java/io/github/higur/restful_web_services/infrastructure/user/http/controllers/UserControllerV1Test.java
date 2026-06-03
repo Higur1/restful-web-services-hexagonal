@@ -4,6 +4,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.infrastructure.shared.http.handlers.GlobalExceptionHandler;
 import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV1;
 import org.junit.jupiter.api.Test;
@@ -41,11 +42,14 @@ class UserControllerV1Test {
     private UpdateUser updateUser;
 
     @MockitoBean
-    private DeleteUser deleteUser;
+    private DeactivateUser deactivateUser;
+
+    @MockitoBean
+    private ActivateUser activateUser;
 
     @Test
     void shouldCreateUserAndReturn201() {
-        var response = new UserResponseV1(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var response = new UserResponseV1(1L, "John Doe", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
 
         when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(response);
 
@@ -54,8 +58,10 @@ class UserControllerV1Test {
                 .content("""
                         {
                             "name": "John Doe",
-                            "email": "john@example.com",
-                            "birthDate": "1990-01-01"
+                             "email": "john@example.com",
+                             "password": "Password@123",
+                             "phone": "(11) 99999-9999",
+                             "birthDate": "1990-01-01"
                         }
                         """))
                 .hasStatus(201)
@@ -63,8 +69,9 @@ class UserControllerV1Test {
                 .hasPathSatisfying("$.id", id -> assertThat(id).isEqualTo(1))
                 .hasPathSatisfying("$.name", name -> assertThat(name).isEqualTo("John Doe"))
                 .hasPathSatisfying("$.email", email -> assertThat(email).isEqualTo("john@example.com"))
-                .hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v1/users/1"))
-                .hasPathSatisfying("$._links.delete.href", href -> assertThat(href).asString().contains("/api/v1/users/1"));
+                .hasPathSatisfying("$._links.deactivate.href", href -> assertThat(href).asString().contains("/api/v1/users/1"))
+                .hasPathSatisfying("$._links.activate.href", href -> assertThat(href).asString().contains("/api/v1/users/1/activate"))
+                .hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v1/users/1"));
     }
 
     @Test
@@ -110,8 +117,8 @@ class UserControllerV1Test {
     }
 
     @Test
-    void shouldReturn405WhenMethodNotAllowed() {
-        assertThat(mvc.patch().uri("/api/v1/users"))
-                .hasStatus(405);
+    void shouldReturn405WhenMethodNotAllowed(){
+       assertThat(mvc.delete().uri("/api/v1/users"))
+               .hasStatus(405);
     }
 }

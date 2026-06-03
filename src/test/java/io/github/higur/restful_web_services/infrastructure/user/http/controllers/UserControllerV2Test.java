@@ -4,6 +4,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.infrastructure.shared.http.handlers.GlobalExceptionHandler;
 import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV2;
 import org.junit.jupiter.api.Test;
@@ -41,22 +42,37 @@ public class UserControllerV2Test {
     private UpdateUser updateUser;
 
     @MockitoBean
-    private DeleteUser deleteUser;
+    private DeactivateUser deactivateUser;
+
+    @MockitoBean
+    private ActivateUser activateUser;
 
     @Test
     void shouldCreateUserAndReturn201() {
-        var v1Response = new UserResponseV1(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var v1Response = new UserResponseV1(1L, "John Doe", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
 
         when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(v1Response);
 
-        assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("""
-                {
-                    "firstName": "John",
-                    "lastName": "Doe",
-                    "email": "john@example.com",
-                    "birthDate": "1990-01-01"
-                }
-                """)).hasStatus(201).bodyJson().hasPathSatisfying("$.firstName", firstName -> assertThat(firstName).isEqualTo("John")).hasPathSatisfying("$.lastName", lastName -> assertThat(lastName).isEqualTo("Doe")).hasPathSatisfying("$.email", email -> assertThat(email).isEqualTo("john@example.com")).hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v2/users/1")).hasPathSatisfying("$._links.delete.href", href -> assertThat(href).asString().contains("/api/v2/users/1"));
+        assertThat(mvc.post().uri("/api/v2/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "firstName": "John",
+                            "lastName": "Doe",
+                            "email": "john@example.com",
+                            "password": "Password@123",
+                            "phone": "(11) 99999-9999",
+                            "birthDate": "1990-01-01"
+                        }
+                        """))
+                .hasStatus(201)
+                .bodyJson()
+                .hasPathSatisfying("$.firstName", firstName -> assertThat(firstName).isEqualTo("John"))
+                .hasPathSatisfying("$.lastName", lastName -> assertThat(lastName).isEqualTo("Doe"))
+                .hasPathSatisfying("$.email", email -> assertThat(email).isEqualTo("john@example.com"))
+                .hasPathSatisfying("$._links.self.href", href -> assertThat(href).asString().contains("/api/v2/users/1"))
+                .hasPathSatisfying("$._links.deactivate.href", href -> assertThat(href).asString().contains("/api/v2/users/1"))
+                .hasPathSatisfying("$._links.activate.href", href -> assertThat(href).asString().contains("/api/v2/users/1/activate"));
     }
 
     @Test
@@ -79,10 +95,12 @@ public class UserControllerV2Test {
 
         assertThat(mvc.post().uri("/api/v2/users").contentType(MediaType.APPLICATION_JSON).content("""
                 {
-                    "firstName": "John",
-                    "lastName": "Doe",
-                    "email": "john@example.com",
-                    "birthDate": "1990-01-01"
+                     "firstName": "John",
+                     "lastName": "Doe",
+                     "email": "john@example.com",
+                     "password": "Password@123",
+                     "phone": "(11) 99999-9999",
+                     "birthDate": "1990-01-01"
                 }
                 """)).hasStatus(409);
     }
