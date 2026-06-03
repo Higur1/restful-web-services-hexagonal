@@ -52,6 +52,6 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return Optional.empty();
+        return repository.findByEmail(email).map(UserEntityMapper::toDomain);
     }
 }
