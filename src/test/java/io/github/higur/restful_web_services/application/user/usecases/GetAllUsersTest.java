@@ -1,6 +1,7 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.domain.user.entities.User;
+import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
@@ -31,8 +32,8 @@ public class GetAllUsersTest {
     @Test
     void shouldReturnPagedUsers() {
         var users = List.of(
-                User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1)),
-                User.reconstitute(2L, "Jane Doe", "jane@example.com", LocalDate.of(1992, 5, 10))
+                User.reconstitute(1L, "John Doe", "john@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true),
+                User.reconstitute(2L, "Jane Doe", "jane@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1992, 5, 10), UserRole.USER, true)
         );
         var pageRequest = new PageRequest(0, 10);
         var pageResult = new PageResult<>(users, 0, 10, 2L);

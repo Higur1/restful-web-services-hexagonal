@@ -4,6 +4,7 @@ package io.github.higur.restful_web_services.application.user.usecases;
 import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
+import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class DeleteUserTest {
+public class DeactivateUserTest {
 
     @Mock
     private UserRepository repository;
@@ -27,23 +28,31 @@ public class DeleteUserTest {
     @Mock
     private MessageResolver messageResolver;
 
-    private DeleteUser deleteUser;
+    private DeactivateUser deactivateUser;
 
     @BeforeEach
     void setUp() {
-        deleteUser = new DeleteUser(repository, messageResolver);
+        deactivateUser = new DeactivateUser(repository, messageResolver);
     }
 
     @Test
     void shouldDeleteUserSuccessfully() {
-        var user = User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var user = User.reconstitute(
+                1L,
+                "John Doe",
+                "john@example.com",
+                "hashedPassword",
+                "(11) 99999-9999",
+                LocalDate.of(1990, 1, 1),
+                UserRole.USER,
+                true);
 
         when(repository.findById(1L)).thenReturn(Optional.of(user));
 
-        assertDoesNotThrow(() -> deleteUser.execute(1L));
+        assertDoesNotThrow(() -> deactivateUser.execute(1L));
 
         verify(repository, times(1)).findById(1L);
-        verify(repository, times(1)).deleteById(1L);
+        verify(repository, times(1)).deactivate(1L);
     }
 
     @Test
@@ -51,7 +60,7 @@ public class DeleteUserTest {
         when(messageResolver.resolve(any(), any())).thenReturn("error message");
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundException.class, () -> deleteUser.execute(1L));
-        verify(repository, never()).deleteById(any());
+        assertThrows(UserNotFoundException.class, () -> deactivateUser.execute(1L));
+        verify(repository, never()).deactivate(any());
     }
 }

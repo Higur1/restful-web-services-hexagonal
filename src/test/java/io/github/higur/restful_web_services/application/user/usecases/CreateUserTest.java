@@ -4,6 +4,7 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
+import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,8 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,34 +30,51 @@ public class CreateUserTest {
     @Mock
     private MessageResolver messageResolver;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     private CreateUser createUser;
 
     @BeforeEach
     void setUp(){
         var validator = new UserValidator(messageResolver);
-        createUser = new CreateUser(repository, validator);
+        createUser = new CreateUser(repository, validator, passwordEncoder);
     }
 
     @Test
     void shouldCreateUserSuccessfully(){
-        var savedUser = User.reconstitute(1L, "John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var savedUser = User.reconstitute(
+                1L,
+                "John Doe",
+                "john@example.com",
+                "hashedPassword",
+                "(11) 99999-9999",
+                LocalDate.of(1990, 1, 1),
+                UserRole.USER,
+                true
+                );
 
-        when(repository.save(any(User.class))).thenReturn(savedUser);
+        when(passwordEncoder.encode(any())).thenReturn("hashedPassword");
+        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
+        when(repository.save(any(User.class))).thenReturn(savedUser).thenReturn(savedUser);
 
-        var request = new CreateUserRequestV1("John Doe", "john@example.com", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("John Doe", "john@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1));
         var response = createUser.execute(request);
 
         assertNotNull(response);
         assertEquals(1L, response.id());
         assertEquals("John Doe", response.name());
         assertEquals("john@example.com", response.email());
+        assertEquals(UserRole.USER, response.role());
+        assertTrue(response.active());
         verify(repository, times(1)).save(any(User.class));
+        verify(passwordEncoder, times(1)).encode(any());
     }
 
     @Test
     void shouldThrowWhenNameIsInvalid() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("J", "john@example.com", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("J", "john@example.com", "Password@123", null, LocalDate.of(1990, 1, 1));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));
@@ -63,7 +83,7 @@ public class CreateUserTest {
     @Test
     void shouldThrowWhenEmailIsInvalid() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("John Doe", "invalid-email", LocalDate.of(1990, 1, 1));
+        var request = new CreateUserRequestV1("John Doe", "invalid-email", "Password@123", null, LocalDate.of(1990, 1, 1));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));
@@ -72,7 +92,7 @@ public class CreateUserTest {
     @Test
     void shouldThrowWhenUserIsUnderAge() {
         when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("John Doe", "john@example.com", LocalDate.now().minusYears(17));
+        var request = new CreateUserRequestV1("John Doe", "john@example.com", "Password@123", null, LocalDate.now().minusYears(17));
 
         assertThrows(DomainException.class, () -> createUser.execute(request));
         verify(repository, never()).save(any(User.class));
