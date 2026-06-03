@@ -49,4 +49,9 @@ public class UserRepositoryImpl implements UserRepository {
     public void activate(Long id){
         repository.activate(id);
     }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return Optional.empty();
+    }
 }
