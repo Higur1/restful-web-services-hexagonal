@@ -33,7 +33,7 @@ public class UserEntity {
     private UserRole role;
 
     @Column(nullable = false)
-    private boolean activate;
+    private boolean active;
 
     protected UserEntity(){}
 
@@ -45,7 +45,7 @@ public class UserEntity {
         this.phone = phone;
         this.birthDate = birthDate;
         this.role = role;
-        this.activate = active;
+        this.active = active;
     }
 
     public Long getId() {
@@ -77,6 +77,6 @@ public class UserEntity {
     }
 
     public boolean isActivate() {
-        return activate;
+        return active;
     }
 }
