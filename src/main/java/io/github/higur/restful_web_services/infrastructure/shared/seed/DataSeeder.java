@@ -4,11 +4,15 @@ import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.infrastructure.user.persistence.entities.UserEntity;
 import io.github.higur.restful_web_services.infrastructure.user.persistence.repositories.SpringUserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Component
+@Profile("dev")
 public class DataSeeder implements CommandLineRunner {
 
     private final SpringUserRepository repository;
