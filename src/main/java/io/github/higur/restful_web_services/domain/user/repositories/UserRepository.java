@@ -12,4 +12,5 @@ public interface UserRepository {
     PageResult<User> findAll(PageRequest pageRequest);
     void deactivate(Long id);
     void activate(Long id);
+    Optional<User> findByEmail(String email);
 }
