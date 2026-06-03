@@ -17,18 +17,16 @@
           "name": "Create User",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/v1/users",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Get All Users",
+          "name": "Get All Users (List View)",
           "request": {
             "method": "GET",
             "url": {
@@ -43,7 +41,7 @@
           }
         },
         {
-          "name": "Get User By Id",
+          "name": "Get User By Id (Detail View)",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/users/1"
@@ -53,21 +51,26 @@
           "name": "Update User",
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/v1/users/1",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Delete User",
+          "name": "Deactivate User",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/v1/users/1"
+          }
+        },
+        {
+          "name": "Activate User",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/users/1/activate"
           }
         }
       ]
@@ -79,18 +82,16 @@
           "name": "Create User",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/v2/users",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Get All Users",
+          "name": "Get All Users (List View)",
           "request": {
             "method": "GET",
             "url": {
@@ -105,7 +106,7 @@
           }
         },
         {
-          "name": "Get User By Id",
+          "name": "Get User By Id (Detail View)",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v2/users/1"
@@ -115,21 +116,26 @@
           "name": "Update User",
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/v2/users/1",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Delete User",
+          "name": "Deactivate User",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/v2/users/1"
+          }
+        },
+        {
+          "name": "Activate User",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v2/users/1/activate"
           }
         }
       ]
