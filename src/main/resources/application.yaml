@@ -3,10 +3,6 @@ spring:
     name: restful-web-services
   profiles:
     active: dev
-  security:
-    jwt:
-      secret: ${JWT_SECRET}
-      expiration: 86400000
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -21,4 +17,8 @@ spring:
 springdoc:
   hateoas:
     enabled: false
+security:
+  jwt:
+    secret: ${JWT_KEY}
+    expiration: 86400000
 
