@@ -6,4 +6,8 @@ public class UserNotFoundException extends DomainException{
     public UserNotFoundException(Long id, MessageResolver messageResolver){
         super(messageResolver.resolve("user.not.found", id));
     }
+
+    public UserNotFoundException(String email, MessageResolver messageResolver){
+        super(messageResolver.resolve("user.not.found.email", email));
+    }
 }

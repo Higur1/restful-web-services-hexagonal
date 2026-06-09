@@ -25,7 +25,7 @@ public class Login {
     public LoginResponse execute(LoginRequest request){
         var email = authenticationService.authenticate(request.email(), request.password());
         var user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(0L, messageResolver));
+                .orElseThrow(() -> new UserNotFoundException(email, messageResolver));
         var token = tokenService.generateToken(user.getEmail(), user.getRole().name());
         return new LoginResponse(token, user.getRole().name());
     }
