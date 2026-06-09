@@ -76,7 +76,7 @@ public class UserEntity {
         return role;
     }
 
-    public boolean isActivate() {
+    public boolean isActive() {
         return active;
     }
 }

@@ -27,7 +27,7 @@ public class UserEntityMapper {
                 entity.getPhone(),
                 entity.getBirthDate(),
                 entity.getRole(),
-                entity.isActivate()
+                entity.isActive()
         );
     }
 }
