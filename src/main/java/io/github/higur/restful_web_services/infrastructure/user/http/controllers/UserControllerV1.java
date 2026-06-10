@@ -1,16 +1,14 @@
 package io.github.higur.restful_web_services.infrastructure.user.http.controllers;
 
-import com.fasterxml.jackson.annotation.JsonView;
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
-import io.github.higur.restful_web_services.application.user.dtos.views.UserViews;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserDetailResponseV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserSummaryResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.infrastructure.user.http.assemblers.UserModelAssemblerV1;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.apache.catalina.connector.Response;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
@@ -46,11 +44,10 @@ public class UserControllerV1 {
     }
 
     @Operation(summary = "Create a new user")
-    @JsonView(UserViews.Detail.class)
     @PostMapping
-    public ResponseEntity<EntityModel<UserResponseV1>> create(@RequestBody CreateUserRequestV1 request) {
+    public ResponseEntity<EntityModel<UserDetailResponseV1>> create(@RequestBody CreateUserRequestV1 request) {
         var response = createUser.execute(request);
-        var model = assemblerV1.toModel(response);
+        var model = assemblerV1.toDetailModel(response);
         var location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
@@ -60,23 +57,21 @@ public class UserControllerV1 {
     }
 
     @Operation(summary = "Get a user by ID")
-    @JsonView(UserViews.Detail.class)
     @GetMapping("/{id}")
-    public ResponseEntity<EntityModel<UserResponseV1>> findById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<UserDetailResponseV1>> findById(@PathVariable Long id) {
         var user = getUserById.execute(id);
-        return ResponseEntity.ok(assemblerV1.toModel(user));
+        return ResponseEntity.ok(assemblerV1.toDetailModel(user));
     }
 
     @Operation(summary = "Get all users with pagination")
-    @JsonView(UserViews.List.class)
     @GetMapping
-    public ResponseEntity<CollectionModel<EntityModel<UserResponseV1>>> findAll(
+    public ResponseEntity<CollectionModel<EntityModel<UserSummaryResponseV1>>> findAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         var pageRequest = new PageRequest(page, size);
         var result = getAllUsers.execute(pageRequest);
         var models = result.getContent().stream()
-                .map(assemblerV1::toModel)
+                .map(assemblerV1::toSummaryModel)
                 .toList();
         var collection = CollectionModel.of(models,
                 linkTo(methodOn(UserControllerV1.class).findAll(page, size)).withSelfRel()
@@ -85,11 +80,10 @@ public class UserControllerV1 {
     }
 
     @Operation(summary = "Update a user")
-    @JsonView(UserViews.Detail.class)
     @PutMapping("/{id}")
-    public ResponseEntity<EntityModel<UserResponseV1>> update(@PathVariable Long id, @RequestBody UpdateUserRequestV1 request) {
+    public ResponseEntity<EntityModel<UserDetailResponseV1>> update(@PathVariable Long id, @RequestBody UpdateUserRequestV1 request) {
         var response = updateUser.execute(id, request);
-        return ResponseEntity.ok(assemblerV1.toModel(response));
+        return ResponseEntity.ok(assemblerV1.toDetailModel(response));
     }
 
     @Operation(summary = "Deactivate a user")
@@ -100,9 +94,8 @@ public class UserControllerV1 {
     }
 
     @Operation(summary = "Activate a user")
-    @JsonView(UserViews.Detail.class)
     @PatchMapping("/{id}/activate")
-    public ResponseEntity<EntityModel<UserResponseV1>> activate(@PathVariable Long id){
-        return ResponseEntity.ok(assemblerV1.toModel(activateUser.execute(id)));
+    public ResponseEntity<EntityModel<UserDetailResponseV1>> activate(@PathVariable Long id) {
+        return ResponseEntity.ok(assemblerV1.toDetailModel(activateUser.execute(id)));
     }
 }

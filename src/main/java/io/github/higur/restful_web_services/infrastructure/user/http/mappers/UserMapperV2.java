@@ -4,14 +4,13 @@ import io.github.higur.restful_web_services.application.user.dtos.request.Create
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV2;
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV2;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV2;
+import io.github.higur.restful_web_services.application.user.dtos.response.*;
 
 public class UserMapperV2 {
 
-    public static UserResponseV2 toResponse(UserResponseV1 user){
+    public static UserDetailResponseV2 toDetailResponse(UserDetailResponseV1 user){
         var names = splitName(user.name());
-        return new UserResponseV2(
+        return new UserDetailResponseV2(
                 user.id(),
                 names[0],
                 names[1],
@@ -21,6 +20,11 @@ public class UserMapperV2 {
                 user.role(),
                 user.active()
         );
+    }
+
+    public static UserSummaryResponseV2 toSummaryResponse(UserSummaryResponseV1 user){
+        var names = splitName(user.name());
+        return new UserSummaryResponseV2(user.id(), names[0], names[1], user.email(), user.role(), user.active());
     }
 
     public static CreateUserRequestV1 toV1Request(CreateUserRequestV2 request){

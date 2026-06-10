@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserDetailResponseV1;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
@@ -19,7 +19,7 @@ public class CreateUser {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public UserResponseV1 execute(CreateUserRequestV1 request) {
+    public UserDetailResponseV1 execute(CreateUserRequestV1 request) {
         var hashedPassword = passwordEncoder.encode(request.password());
         var user = new User(
                 request.name(),
@@ -30,7 +30,7 @@ public class CreateUser {
                 UserRole.USER,
                 validator);
         var saved = repository.save(user);
-        return new UserResponseV1(
+        return new UserDetailResponseV1(
                 saved.getId(),
                 saved.getName(),
                 saved.getEmail(),

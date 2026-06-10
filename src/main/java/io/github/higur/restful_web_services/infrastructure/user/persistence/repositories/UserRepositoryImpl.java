@@ -33,7 +33,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public PageResult<User> findAll(PageRequest pageRequest) {
         var pageable = org.springframework.data.domain.PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
-        var page = repository.findAll(pageable);
+        var page = repository.findAllByActiveTrue(pageable);
         var content = page.getContent().stream()
                 .map(UserEntityMapper::toDomain)
                 .toList();

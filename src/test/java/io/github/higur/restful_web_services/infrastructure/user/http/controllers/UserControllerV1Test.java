@@ -1,7 +1,7 @@
 package io.github.higur.restful_web_services.infrastructure.user.http.controllers;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
-import io.github.higur.restful_web_services.application.user.dtos.response.UserResponseV1;
+import io.github.higur.restful_web_services.application.user.dtos.response.UserDetailResponseV1;
 import io.github.higur.restful_web_services.application.user.usecases.*;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
@@ -49,7 +49,7 @@ class UserControllerV1Test {
 
     @Test
     void shouldCreateUserAndReturn201() {
-        var response = new UserResponseV1(1L, "John Doe", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
+        var response = new UserDetailResponseV1(1L, "John Doe", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
 
         when(createUser.execute(any(CreateUserRequestV1.class))).thenReturn(response);
 
