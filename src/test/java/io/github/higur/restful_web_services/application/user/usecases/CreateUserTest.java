@@ -3,6 +3,7 @@ package io.github.higur.restful_web_services.application.user.usecases;
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
+import io.github.higur.restful_web_services.domain.shared.security.PasswordHasher;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
@@ -31,14 +32,14 @@ public class CreateUserTest {
     private MessageResolver messageResolver;
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private PasswordHasher passwordHasher;
 
     private CreateUser createUser;
 
     @BeforeEach
     void setUp(){
         var validator = new UserValidator(messageResolver);
-        createUser = new CreateUser(repository, validator, passwordEncoder);
+        createUser = new CreateUser(repository, validator, passwordHasher);
     }
 
     @Test
@@ -54,7 +55,7 @@ public class CreateUserTest {
                 true
                 );
 
-        when(passwordEncoder.encode(any())).thenReturn("hashedPassword");
+        when(passwordHasher.hash(any())).thenReturn("hashedPassword");
         when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
         when(repository.save(any(User.class))).thenReturn(savedUser).thenReturn(savedUser);
 
@@ -68,7 +69,7 @@ public class CreateUserTest {
         assertEquals(UserRole.USER, response.role());
         assertTrue(response.active());
         verify(repository, times(1)).save(any(User.class));
-        verify(passwordEncoder, times(1)).encode(any());
+        verify(passwordHasher, times(1)).hash(any());
     }
 
     @Test
