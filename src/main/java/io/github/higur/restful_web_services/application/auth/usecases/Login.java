@@ -12,21 +12,15 @@ public class Login {
 
     private final AuthenticationService authenticationService;
     private final TokenService tokenService;
-    private final UserRepository userRepository;
-    private final MessageResolver messageResolver;
 
-    public Login(AuthenticationService authenticationService, TokenService tokenService, UserRepository userRepository, MessageResolver messageResolver) {
+    public Login(AuthenticationService authenticationService, TokenService tokenService) {
         this.authenticationService = authenticationService;
         this.tokenService = tokenService;
-        this.userRepository = userRepository;
-        this.messageResolver = messageResolver;
     }
 
     public LoginResponse execute(LoginRequest request){
-        var email = authenticationService.authenticate(request.email(), request.password());
-        var user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email, messageResolver));
-        var token = tokenService.generateToken(user.getEmail(), user.getRole().name());
-        return new LoginResponse(token, user.getRole().name());
+       var user = authenticationService.authenticate(request.email(), request.password());
+       var token = tokenService.generateToken(user.getEmail(), user.getRole().name());
+       return new LoginResponse(token, user.getRole().name());
     }
 }

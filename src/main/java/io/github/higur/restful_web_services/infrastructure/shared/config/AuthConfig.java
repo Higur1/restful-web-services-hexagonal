@@ -18,6 +18,6 @@ public class AuthConfig {
             UserRepository userRepository,
             MessageResolver messageResolver
     ){
-        return new Login(authenticationService, tokenService, userRepository, messageResolver);
+        return new Login(authenticationService, tokenService);
     }
 }
