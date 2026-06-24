@@ -20,8 +20,8 @@ public class UserConfig {
     }
 
     @Bean
-    public PasswordHasher passwordHasher(PasswordEncoder passwordEncoder){
-        return new BcryptPasswordHasher(passwordEncoder);
+    public PasswordHasher passwordHasher(){
+        return new BcryptPasswordHasher(new BCryptPasswordEncoder());
     }
 
     @Bean
