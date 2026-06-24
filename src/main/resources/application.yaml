@@ -21,4 +21,11 @@ security:
   jwt:
     secret: ${JWT_KEY}
     expiration: 86400000
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+    health:
+      show-details: when-authorized
 
