@@ -41,16 +41,6 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public void deactivate(Long id){
-        repository.deactivate(id);
-    }
-
-    @Override
-    public void activate(Long id){
-        repository.activate(id);
-    }
-
-    @Override
     public Optional<User> findByEmail(String email) {
         return repository.findByEmail(email).map(UserEntityMapper::toDomain);
     }
