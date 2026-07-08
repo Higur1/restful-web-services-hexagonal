@@ -1,4 +1,4 @@
-package io.github.higur.restful_web_services.infrastructure.user.persistence.mapper;
+package io.github.higur.restful_web_services.infrastructure.user.persistence.mappers;
 
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.infrastructure.user.persistence.entities.UserEntity;
