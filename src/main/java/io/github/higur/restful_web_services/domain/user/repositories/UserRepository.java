@@ -10,7 +10,5 @@ public interface UserRepository {
     User save(User user);
     Optional<User> findById(Long id);
     PageResult<User> findAll(PageRequest pageRequest);
-    void deactivate(Long id);
-    void activate(Long id);
     Optional<User> findByEmail(String email);
 }

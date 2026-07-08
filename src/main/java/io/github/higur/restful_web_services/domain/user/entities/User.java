@@ -42,6 +42,15 @@ public class User {
         return new User(id, name, email, password, phone, birthDate, role, active);
     }
 
+    public User active(){
+        return User.reconstitute(id, name, email, password, phone, birthDate, role, true);
+    }
+
+    public User deactivate(){
+        return User.reconstitute(id, name, email, password, phone, birthDate, role, false);
+    }
+
+
     public Long getId() {
         return id;
     }
