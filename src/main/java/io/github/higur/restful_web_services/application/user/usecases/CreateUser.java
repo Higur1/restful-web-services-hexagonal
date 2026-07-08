@@ -8,7 +8,6 @@ import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 public class CreateUser {
     private final UserRepository repository;
