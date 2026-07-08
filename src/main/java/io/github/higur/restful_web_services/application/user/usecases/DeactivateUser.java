@@ -15,8 +15,8 @@ public class DeactivateUser {
     }
 
     public void execute(Long id){
-        repository.findById(id)
+        var user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
-        repository.deactivate(id);
+        repository.save(user.deactivate());
     }
 }

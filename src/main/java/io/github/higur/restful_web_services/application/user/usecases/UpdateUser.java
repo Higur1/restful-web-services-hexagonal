@@ -2,6 +2,7 @@ package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
 import io.github.higur.restful_web_services.application.user.dtos.response.UserDetailResponseV1;
+import io.github.higur.restful_web_services.application.user.mapper.UserMapperV1;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
@@ -41,14 +42,6 @@ public class UpdateUser {
                 existing.getRole(),
                 existing.isActive());
         var saved = repository.save(updated);
-        return new UserDetailResponseV1(
-                saved.getId(),
-                saved.getName(),
-                saved.getEmail(),
-                saved.getPhone(),
-                saved.getBirthDate(),
-                saved.getRole(),
-                saved.isActive()
-        );
+        return UserMapperV1.toDetailResponse(saved);
     }
 }
