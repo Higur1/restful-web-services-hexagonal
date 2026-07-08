@@ -42,7 +42,7 @@ public class User {
         return new User(id, name, email, password, phone, birthDate, role, active);
     }
 
-    public User active(){
+    public User activate(){
         return User.reconstitute(id, name, email, password, phone, birthDate, role, true);
     }
 

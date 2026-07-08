@@ -19,7 +19,7 @@ public class ActivateUser {
     public UserDetailResponseV1 execute(Long id){
         var user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
-        var saved = repository.save(user.active());
+        var saved = repository.save(user.activate());
         return UserMapperV1.toDetailResponse(saved);
     }
 }
