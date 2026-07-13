@@ -19,6 +19,6 @@ public class GetAllUsers {
         var content = page.getContent().stream()
                 .map(UserMapperV1::toSummaryResponse)
                 .toList();
-        return new PageResult<>(content, page.getPage(), page.getSize(), page.getTotalElements());
+        return new PageResult<>(content, pageRequest.getPage(), pageRequest.getSize(), page.getTotalElements());
     }
 }
