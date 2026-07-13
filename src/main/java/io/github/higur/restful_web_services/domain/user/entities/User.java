@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 public class User {
 
-    private Long id;
+    private final Long id;
     private final String name;
     private final String email;
     private final String password;
@@ -17,6 +17,7 @@ public class User {
     private final boolean active;
 
     public User(String name, String email, String password, String phone, LocalDate birthDate, UserRole role, UserValidator validator) {
+        this.id = null;
         validator.validate(name, email, phone, birthDate);
         this.name = name;
         this.email = email;
@@ -53,10 +54,6 @@ public class User {
 
     public Long getId() {
         return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getName() {
