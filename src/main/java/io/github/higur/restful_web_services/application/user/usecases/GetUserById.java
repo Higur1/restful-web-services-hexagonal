@@ -21,7 +21,7 @@ public class GetUserById {
 
     public UserDetailResponseV1 execute(Long id){
         var user = repository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id, messageResolver));
+                .orElseThrow(() -> new UserNotFoundException(messageResolver.resolve("user.not.found", id)));
         return UserMapperV1.toDetailResponse(user);
     }
 }

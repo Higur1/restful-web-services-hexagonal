@@ -7,6 +7,7 @@ import io.github.higur.restful_web_services.domain.post.entities.Post;
 import io.github.higur.restful_web_services.domain.post.repositories.PostRepository;
 import io.github.higur.restful_web_services.domain.post.validators.PostValidator;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 
@@ -25,7 +26,7 @@ public class CreatePost {
 
     public PostDetailResponseV1 execute(Long requestId, CreatePostRequestV1 request) {
         postValidator.validate(request.content());
-        var author = userRepository.findById(requestId).orElseThrow(() -> new DomainException(messageResolver.resolve("user.not.found", requestId)));
+        var author = userRepository.findById(requestId).orElseThrow(() -> new UserNotFoundException(messageResolver.resolve("user.not.found", requestId)));
         var post = Post.create(request.content(), author);
         return PostMapperV1.toDetailResponse(postRepository.save(post));
     }

@@ -4,6 +4,7 @@ import io.github.higur.restful_web_services.application.post.dtos.response.PostD
 import io.github.higur.restful_web_services.application.post.mapper.PostMapperV1;
 import io.github.higur.restful_web_services.domain.post.repositories.PostRepository;
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.PostNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 
 public class GetPostById {
@@ -16,7 +17,7 @@ public class GetPostById {
     }
 
     public PostDetailResponseV1 execute(Long postId) {
-        var post = postRepository.findById(postId).orElseThrow(() -> new DomainException(messageResolver.resolve("post.not.found", postId)));
+        var post = postRepository.findById(postId).orElseThrow(() -> new PostNotFoundException(messageResolver.resolve("post.not.found", postId)));
         return PostMapperV1.toDetailResponse(post);
     }
 }
