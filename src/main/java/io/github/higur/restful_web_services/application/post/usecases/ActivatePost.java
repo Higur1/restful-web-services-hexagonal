@@ -14,9 +14,9 @@ public class ActivatePost {
     }
 
     public void execute(Long postId, Long requesterId, boolean canActivatePost){
-        var post = postRepository.findById(postId).orElseThrow(() -> new DomainException(messageResolver.resolve("post.not.found")));
+        var post = postRepository.findById(postId).orElseThrow(() -> new DomainException(messageResolver.resolve("post.not.found", postId)));
         if(!canActivatePost && !post.belongsTo(requesterId)){
-            throw new DomainException(messageResolver.resolve("post.deactivate.forbidden"));
+            throw new DomainException(messageResolver.resolve("post.activate.forbidden"));
         }
         var activated = post.activate();
         postRepository.save(activated);

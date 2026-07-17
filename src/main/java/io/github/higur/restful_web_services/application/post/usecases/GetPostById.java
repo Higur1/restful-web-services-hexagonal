@@ -16,7 +16,7 @@ public class GetPostById {
     }
 
     public PostDetailResponseV1 execute(Long postId) {
-        var post = postRepository.findById(postId).orElseThrow(() -> new DomainException(messageResolver.resolve("post.not.found")));
+        var post = postRepository.findById(postId).orElseThrow(() -> new DomainException(messageResolver.resolve("post.not.found", postId)));
         return PostMapperV1.toDetailResponse(post);
     }
 }
