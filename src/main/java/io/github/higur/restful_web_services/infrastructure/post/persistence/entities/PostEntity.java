@@ -3,6 +3,8 @@ package io.github.higur.restful_web_services.infrastructure.post.persistence.ent
 import io.github.higur.restful_web_services.domain.post.enums.PostStatus;
 import io.github.higur.restful_web_services.infrastructure.user.persistence.entities.UserEntity;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +23,7 @@ public class PostEntity {
     private LocalDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private PostStatus status;
 
