@@ -14,6 +14,8 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        type:
+          preferred_uuid_jdbc_type: CHAR
 springdoc:
   hateoas:
     enabled: false
