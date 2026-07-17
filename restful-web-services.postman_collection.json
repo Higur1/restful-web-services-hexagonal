@@ -4,14 +4,8 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "token",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
   ],
   "item": [
     {
@@ -34,7 +28,11 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/v1/auth/login",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123\"\n}"
@@ -44,25 +42,26 @@
       ]
     },
     {
-      "name": "V1",
+      "name": "Users V1",
       "item": [
         {
           "name": "Create User",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users"]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@email.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"+5511999999999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Get All Users (List View)",
+          "name": "Get All Users",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -78,11 +77,27 @@
           }
         },
         {
-          "name": "Get User By Id (Detail View)",
+          "name": "Get User By ID",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v1/users/1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get User By ID - Not Found",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "999"]
+            }
           }
         },
         {
@@ -93,10 +108,14 @@
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{baseUrl}}/api/v1/users/1",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@email.com\",\n  \"phone\": \"+5511888888888\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
@@ -105,7 +124,11 @@
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v1/users/1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            }
           }
         },
         {
@@ -113,31 +136,36 @@
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v1/users/1/activate"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1", "activate"]
+            }
           }
         }
       ]
     },
     {
-      "name": "V2",
+      "name": "Users V2",
       "item": [
         {
           "name": "Create User",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": "{{baseUrl}}/api/v2/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "users"]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@email.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"+5511999999999\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
         {
-          "name": "Get All Users (List View)",
+          "name": "Get All Users",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -153,11 +181,15 @@
           }
         },
         {
-          "name": "Get User By Id (Detail View)",
+          "name": "Get User By ID",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v2/users/1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "users", "1"]
+            }
           }
         },
         {
@@ -168,10 +200,14 @@
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{baseUrl}}/api/v2/users/1",
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "users", "1"]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Updated\",\n  \"email\": \"john.updated@example.com\",\n  \"phone\": \"(11) 99999-9999\",\n  \"birthDate\": \"1990-01-01\"\n}"
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@email.com\",\n  \"phone\": \"+5511888888888\",\n  \"birthDate\": \"1990-01-01\"\n}"
             }
           }
         },
@@ -180,7 +216,11 @@
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v2/users/1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "users", "1"]
+            }
           }
         },
         {
@@ -188,7 +228,143 @@
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/v2/users/1/activate"
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/users/1/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "users", "1", "activate"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Posts V1",
+      "item": [
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Meu primeiro post!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Post - No Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Post sem token\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Feed",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Post By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Post By ID - Not Found",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "999"]
+            }
+          }
+        },
+        {
+          "name": "Get Posts By User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/user/1?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "user", "1"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Activate Post",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/1/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "1", "activate"]
+            }
+          }
+        },
+        {
+          "name": "Deactivate Post",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/1/deactivate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "1", "deactivate"]
+            }
+          }
+        },
+        {
+          "name": "Deactivate Post - Forbidden",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/1/deactivate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "posts", "1", "deactivate"]
+            }
           }
         }
       ]
