@@ -23,7 +23,7 @@ public class UpdateUser {
 
     public UserDetailResponseV1 execute(Long id, UpdateUserRequestV1 request){
         var existing = repository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(messageResolver.resolve("post.not.found", id)));
+                .orElseThrow(() -> new UserNotFoundException(messageResolver.resolve("user.not.found", id)));
 
         validator.validate(
                 request.name(),
