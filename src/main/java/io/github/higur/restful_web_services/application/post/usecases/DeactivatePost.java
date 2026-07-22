@@ -1,7 +1,6 @@
 package io.github.higur.restful_web_services.application.post.usecases;
 
 import io.github.higur.restful_web_services.domain.post.repositories.PostRepository;
-import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.exceptions.ForbiddenException;
 import io.github.higur.restful_web_services.domain.shared.exceptions.PostNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;

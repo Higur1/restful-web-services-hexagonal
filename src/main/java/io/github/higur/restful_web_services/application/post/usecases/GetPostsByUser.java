@@ -14,10 +14,10 @@ public class GetPostsByUser {
     }
 
     public PageResult<PostSummaryResponseV1> execute(Long authorId, PageRequest pageRequest) {
-       var page = postRepository.findByAuthorId(authorId, pageRequest);
-       var content = page.getContent().stream()
-               .map(PostMapperV1::toSummaryResponse)
-               .toList();
+        var page = postRepository.findByAuthorId(authorId, pageRequest);
+        var content = page.getContent().stream()
+                .map(PostMapperV1::toSummaryResponse)
+                .toList();
         return new PageResult<>(content, pageRequest.getPage(), pageRequest.getSize(), page.getTotalElements());
     }
 }
