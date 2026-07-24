@@ -3,7 +3,9 @@ package io.github.higur.restful_web_services.infrastructure.shared.http.handlers
 import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
 import io.github.higur.restful_web_services.domain.shared.exceptions.ForbiddenException;
 import io.github.higur.restful_web_services.domain.shared.exceptions.ResourceNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.ValidationException;
 import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.ErrorResponse;
+import io.github.higur.restful_web_services.infrastructure.shared.http.dtos.FieldErrorResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +30,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
                 .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<ErrorResponse> handleValidationException(ValidationException ex){
+        var errors = ex.getViolations().stream()
+                .map(violation -> new FieldErrorResponse(violation.field(), violation.message()))
+                .toList();
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.ofValidation(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), errors));
     }
 
     @ExceptionHandler(DomainException.class)
