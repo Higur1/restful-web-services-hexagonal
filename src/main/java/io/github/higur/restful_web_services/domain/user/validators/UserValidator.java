@@ -1,10 +1,10 @@
 package io.github.higur.restful_web_services.domain.user.validators;
 
-import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import com.google.i18n.phonenumbers.NumberParseException;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import io.github.higur.restful_web_services.domain.shared.exceptions.FieldViolation;
 import io.github.higur.restful_web_services.domain.shared.exceptions.ValidationException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
-import io.github.higur.restful_web_services.domain.shared.validation.PhoneRegex;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -27,7 +27,7 @@ public class UserValidator {
         collectEmailViolation(email, violations);
         collectPhoneViolation(phone, violations);
         collectBirthDateViolation(birthDate, violations);
-        if(!violations.isEmpty()){
+        if (!violations.isEmpty()) {
             throw new ValidationException(messageResolver.resolve("validation.failed"), violations);
         }
     }
@@ -54,11 +54,17 @@ public class UserValidator {
 
     private void collectPhoneViolation(String phone, List<FieldViolation> violations) {
         if (phone == null || phone.isBlank()) return;
-        var locale = messageResolver.getCurrentLocale();
-        var regex = PhoneRegex.forLocale(locale.getLanguage());
-        if (!phone.matches(regex)) {
+        try {
+            // regionCode = null forces the phone string itself to carry the country code (E.164, e.g. "+5511912345678").
+            // No external content (locale, request header, default region) is used to interpret the number.
+            var parsedNumber = PhoneNumberUtil.getInstance().parse(phone, null);
+            if (!PhoneNumberUtil.getInstance().isValidNumber(parsedNumber)) {
+                violations.add(new FieldViolation("phone", messageResolver.resolve("user.phone.invalid")));
+            }
+        } catch (NumberParseException ex) {
             violations.add(new FieldViolation("phone", messageResolver.resolve("user.phone.invalid")));
         }
+
     }
 
     private void collectBirthDateViolation(LocalDate birthDate, List<FieldViolation> violations) {
