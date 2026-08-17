@@ -1,6 +1,9 @@
 package io.github.higur.restful_web_services.domain.user.validators;
-import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+
+import io.github.higur.restful_web_services.domain.shared.exceptions.FieldViolation;
+import io.github.higur.restful_web_services.domain.shared.exceptions.ValidationException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -8,14 +11,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
-class UserValidatorTest {
+public class UserValidatorTest {
+
+    private static final String VALID_NAME = "John Doe";
+    private static final String VALID_EMAIL = "john@example.com";
+    private static final LocalDate VALID_BIRTH_DATE = LocalDate.now().minusYears(20);
 
     @Mock
     private MessageResolver messageResolver;
@@ -23,92 +29,136 @@ class UserValidatorTest {
     private UserValidator validator;
 
     @BeforeEach
-    void setup(){
+    void setUp() {
+        lenient().when(messageResolver.resolve(anyString())).thenAnswer(invocation -> (String) invocation.getArguments()[0]);
         validator = new UserValidator(messageResolver);
     }
 
+    private void assertSingleFieldViolation(ThrowingCallable action, String expectedField) {
+        assertThatExceptionOfType(ValidationException.class)
+                .isThrownBy(action)
+                .satisfies(ex -> assertThat(ex.getViolations())
+                        .extracting(FieldViolation::field)
+                        .containsExactly(expectedField)
+                );
+    }
+
     @Test
-    void shouldNotThrowWhenDataIsValid() {
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        assertDoesNotThrow(() ->
-                validator.validate(
-                        "John Doe",
-                        "john@example.com",
-                        "(11) 99999-9999",
-                        LocalDate.of(1990, 1, 1)
-                )
+    void givenNullName_whenValidate_thenThrowsValidationExceptionWithNameViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(null, VALID_EMAIL, null, VALID_BIRTH_DATE), "name"
         );
     }
 
     @Test
-    void shouldThrowWhenNameIsNull() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        assertThrows(DomainException.class, () ->
-                validator.validate(null, "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1))
+    void givenNameWithOneCharacter_whenValidate_thenThrowsValidationExceptionWithNameViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate("A", VALID_EMAIL, null, VALID_BIRTH_DATE), "name"
         );
     }
 
     @Test
-    void shouldNotThrowWhenPhoneIsNull(){
-        assertDoesNotThrow(() -> validator.validate("John Doe", "john@example.com", null, LocalDate.of(1990, 1, 1)));
-    }
-
-    @Test
-    void shouldThrowWhenNameIsBlank() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        assertThrows(DomainException.class, () ->
-                validator.validate("  ", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1))
+    void givenBlankEmail_whenValidate_thenThrowsValidationExceptionWithEmailViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, " ", null, VALID_BIRTH_DATE), "email"
         );
     }
 
     @Test
-    void shouldThrowWhenNameIsTooShort() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        assertThrows(DomainException.class, () ->
-                validator.validate("J", "john@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1))
+    void givenEmailWithoutAtSymbol_whenValidate_thenThrowsValidationExceptionWithEmailViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, "john.example.com", null, VALID_BIRTH_DATE), "email"
         );
     }
 
     @Test
-    void shouldThrowWhenEmailIsNull() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        assertThrows(DomainException.class, () ->
-                validator.validate("John Doe", null, "(11) 99999-9999", LocalDate.of(1990, 1, 1))
+    void givenNullPhone_whenValidate_thenDoesNotThrow() {
+        assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, null, VALID_BIRTH_DATE))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenValidBrazilianPhoneInE164Format_whenValidate_thenDoesNotThrow() {
+        assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, "+5511912345678", VALID_BIRTH_DATE))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenValidAmericanPhoneInE164Format_whenValidate_thenDoesNotThrow() {
+        assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, "+16502530000", VALID_BIRTH_DATE))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenPhoneWithoutCountryCodePrefix_whenValidate_thenThrowsValidationExceptionWithPhoneViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, "11912345678", VALID_BIRTH_DATE), "phone"
         );
     }
 
     @Test
-    void shouldThrowWhenEmailIsInvalid() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        assertThrows(DomainException.class, () ->
-                validator.validate("John Doe", "invalid-email","(11) 99999-9999", LocalDate.of(1990, 1, 1))
+    void givenPhoneWithWrongDigitCountForCountryCode_whenValidate_thenThrowsValidationExceptionWithPhoneViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, "+551191", VALID_BIRTH_DATE), "phone"
         );
     }
 
     @Test
-    void shouldThrowWhenBirthDateIsNull() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        assertThrows(DomainException.class, () ->
-                validator.validate("John Doe", "john@example.com", "(11) 99999-9999",null)
+    void givenNullBirthDate_whenValidate_thenThrowsValidationExceptionWithBirthDateViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, null, null), "birthDate"
         );
     }
 
     @Test
-    void shouldThrowWhenBirthDateIsInTheFuture() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        assertThrows(DomainException.class, () ->
-                validator.validate("John Doe", "john@example.com", "(11) 99999-9999", LocalDate.now().plusDays(1))
+    void givenFutureBirthDate_whenValidate_thenThrowsValidationExceptionWithBirthDateViolation() {
+        var futureDate = LocalDate.now().plusDays(1);
+
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, null, futureDate), "birthDate"
         );
     }
 
     @Test
-    void shouldThrowWhenUserIsUnderAge() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        assertThrows(DomainException.class, () ->
-                validator.validate("John Doe", "john@example.com", "(11) 99999-9999", LocalDate.now().minusYears(17))
+    void givenBirthDateUnderMinimumAge_whenValidate_thenThrowsValidationExceptionWithBirthDateViolation() {
+        var almostAdultBirthDate = LocalDate.now().minusYears(18).plusDays(1);
+
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, null, almostAdultBirthDate), "birthDate"
         );
+    }
+
+    @Test
+    void givenBirthDateExactlyAtMinimumAge_whenValidate_thenDoesNotThrow() {
+        var exactlyEighteenBirthDate = LocalDate.now().minusYears(18);
+
+        assertThatCode(
+                () -> validator.validate(VALID_NAME, VALID_EMAIL, null, exactlyEighteenBirthDate)
+        ).doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenMultipleInvalidFields_whenValidate_thenThrowsValidationExceptionWithAllViolations() {
+        var futureDate = LocalDate.now().plusDays(1);
+
+        assertThatExceptionOfType(ValidationException.class)
+                .isThrownBy(() -> validator.validate(null, "not-an-email", null, futureDate))
+                .satisfies(ex -> assertThat(ex.getViolations())
+                        .extracting(FieldViolation::field)
+                        .containsExactlyInAnyOrder("name", "email", "birthDate")
+                );
+    }
+
+    @Test
+    void givenInvalidFields_whenValidate_thenExceptionMessageIsGeneric() {
+        assertThatExceptionOfType(ValidationException.class)
+                .isThrownBy(() -> validator.validate(null, VALID_EMAIL, null, VALID_BIRTH_DATE))
+                .withMessage("validation.failed");
+    }
+
+    @Test
+    void givenAllValidFields_whenValidate_thenDoesNotThrow() {
+        assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, "+5511912345678", VALID_BIRTH_DATE))
+                .doesNotThrowAnyException();
     }
 }
