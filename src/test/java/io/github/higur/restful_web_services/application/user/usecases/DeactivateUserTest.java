@@ -1,26 +1,30 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
-
 import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
-import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
+import io.github.higur.restful_web_services.testsupport.builders.UserTestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DeactivateUserTest {
+
+    private static final Long EXISTING_ID = 1L;
+    private static final Long MISSING_ID = 99L;
 
     @Mock
     private UserRepository repository;
@@ -33,34 +37,61 @@ public class DeactivateUserTest {
     @BeforeEach
     void setUp() {
         deactivateUser = new DeactivateUser(repository, messageResolver);
+        lenient().when(messageResolver.resolve(anyString(), any())).thenReturn("user not found");
     }
 
     @Test
-    void shouldDeleteUserSuccessfully() {
-        var user = User.reconstitute(
-                1L,
-                "John Doe",
-                "john@example.com",
-                "hashedPassword",
-                "(11) 99999-9999",
-                LocalDate.of(1990, 1, 1),
-                UserRole.USER,
-                true);
+    void givenExistingActiveUser_whenExecute_thenSavesUserWithActiveFalse() {
+        var activeUser = UserTestBuilder.aUser().withId(EXISTING_ID).withActive(true).build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(activeUser));
 
-        when(repository.findById(1L)).thenReturn(Optional.of(user));
+        deactivateUser.execute(EXISTING_ID);
 
-        assertDoesNotThrow(() -> deactivateUser.execute(1L));
-
-        verify(repository, times(1)).findById(1L);
-        verify(repository, times(1)).deactivate(1L);
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().isActive()).isFalse();
     }
 
     @Test
-    void shouldThrowWhenUserNotFound() {
-        when(messageResolver.resolve(any(), any())).thenReturn("error message");
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+    void givenExistingUser_whenExecute_thenIdAndOtherFieldsArePreserved() {
+        var user = UserTestBuilder.aUser().withId(EXISTING_ID).withName("Carlos").build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(user));
 
-        assertThrows(UserNotFoundException.class, () -> deactivateUser.execute(1L));
-        verify(repository, never()).deactivate(any());
+        deactivateUser.execute(EXISTING_ID);
+
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getId()).isEqualTo(EXISTING_ID);
+        assertThat(captor.getValue().getName()).isEqualTo("Carlos");
+    }
+
+    @Test
+    void givenNonExistingUser_whenExecute_thenThrowsUserNotFoundException() {
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(UserNotFoundException.class)
+                .isThrownBy(() -> deactivateUser.execute(MISSING_ID));
+    }
+
+    @Test
+    void givenNonExistingUser_whenExecute_thenNeverCallSave() {
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
+
+        try {
+            deactivateUser.execute(MISSING_ID);
+        } catch (UserNotFoundException ignored) {
+        }
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void givenNonExistingUser_whenExecute_thenExceptionMessageComesFromResolver() {
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
+        when(messageResolver.resolve("user.not.found", MISSING_ID)).thenReturn("user not found");
+
+        assertThatExceptionOfType(UserNotFoundException.class)
+                .isThrownBy(() -> deactivateUser.execute(MISSING_ID))
+                .withMessage("user not found");
     }
 }

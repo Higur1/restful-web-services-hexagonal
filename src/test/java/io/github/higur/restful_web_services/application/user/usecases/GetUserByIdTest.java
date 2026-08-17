@@ -2,60 +2,66 @@ package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
-import io.github.higur.restful_web_services.domain.user.entities.User;
-import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import io.github.higur.restful_web_services.testsupport.builders.UserTestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class GetUserByIdTest {
+
+    private static final Long EXISTING_ID = 1L;
+    private static final Long MISSING_ID = 99L;
 
     @Mock
     private UserRepository repository;
 
     @Mock
-    MessageResolver messageResolver;
+    private MessageResolver messageResolver;
 
     private GetUserById getUserById;
 
     @BeforeEach
     void setUp() {
-       getUserById = new GetUserById(repository, messageResolver);
+        getUserById = new GetUserById(repository, messageResolver);
     }
 
     @Test
-    void shouldReturnUserWhenFound() {
-        var user = User.reconstitute(1L, "John Doe", "john@example.com", "hashedPassword", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
+    void givenExistingUser_whenExecute_thenReturnsResponseWithMatchingFields() {
+        var user = UserTestBuilder.aUser().withId(EXISTING_ID).withName("Carlos").withEmail("carlos@example.com").build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(user));
 
-        when(repository.findById(1L)).thenReturn(Optional.of(user));
+        var response = getUserById.execute(EXISTING_ID);
 
-        var response = getUserById.execute(1L);
-
-        assertNotNull(response);
-        assertEquals(1L, response.id());
-        assertEquals("John Doe", response.name());
-        assertEquals(UserRole.USER, response.role());
-        assertTrue(response.active());
-        verify(repository, times(1)).findById(1L);
+        assertThat(response.id()).isEqualTo(EXISTING_ID);
+        assertThat(response.name()).isEqualTo("Carlos");
+        assertThat(response.email()).isEqualTo("carlos@example.com");
     }
 
     @Test
-    void shouldThrowWhenUserNotFound() {
-        when(messageResolver.resolve(any(), any())).thenReturn("error message");
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+    void givenNonExistingUser_whenExecute_thenThrowsUserNotFoundException() {
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundException.class, () -> getUserById.execute(1L));
-        verify(repository, times(1)).findById(1L);
+        assertThatExceptionOfType(UserNotFoundException.class)
+                .isThrownBy(() -> getUserById.execute(MISSING_ID));
+    }
+
+    @Test
+    void givenNonExistingUser_whenExecute_thenExceptionMessageComesFromResolver() {
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
+        when(messageResolver.resolve("user.not.found", MISSING_ID)).thenReturn("user not found");
+
+        assertThatExceptionOfType(UserNotFoundException.class)
+                .isThrownBy(() -> getUserById.execute(MISSING_ID))
+                .withMessage("user not found");
     }
 }

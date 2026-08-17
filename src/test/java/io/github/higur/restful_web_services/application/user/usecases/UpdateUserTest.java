@@ -1,30 +1,50 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.UpdateUserRequestV1;
-import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
 import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
+import io.github.higur.restful_web_services.testsupport.builders.UserTestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.Locale;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class UpdateUserTest {
 
+    private static final Long EXISTING_ID = 1L;
+    private static final Long MISSING_ID = 99L;
+    private static final UpdateUserRequestV1 VALID_REQUEST = new UpdateUserRequestV1(
+            "David Updated",
+            "david.updated@example.com",
+            "+5511987654321",
+            LocalDate.of(1985,5,20)
+    );
+
     @Mock
     private UserRepository repository;
+
+    @Mock
+    private UserValidator validator;
 
     @Mock
     private MessageResolver messageResolver;
@@ -32,50 +52,76 @@ public class UpdateUserTest {
     private UpdateUser updateUser;
 
     @BeforeEach
-    void setUp() {
-       var validator = new UserValidator(messageResolver);
-       updateUser = new UpdateUser(repository, validator, messageResolver);
+    void setUp(){
+        updateUser = new UpdateUser(repository, validator, messageResolver);
+        lenient().when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
-    void shouldUpdateUserSuccessfully() {
-        var existing = User.reconstitute(1L, "John Doe", "john@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
-        var request = new UpdateUserRequestV1("John Updated", "john.updated@example.com", "(11) 99999-9999", LocalDate.of(1990, 1, 1));
-        var updated = User.reconstitute(1L, "John Updated", "john.updated@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
+    void givenExistingUser_whenExecute_thenSavesUserWithRequestedFields(){
+        var existing = UserTestBuilder.aUser().withId(EXISTING_ID).build();
 
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        when(repository.findById(1L)).thenReturn(Optional.of(existing));
-        when(repository.save(any(User.class))).thenReturn(updated);
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(existing));
 
-        var response = updateUser.execute(1L, request);
+        updateUser.execute(EXISTING_ID, VALID_REQUEST);
 
-        assertNotNull(response);
-        assertEquals("John Updated", response.name());
-        assertEquals("john.updated@example.com", response.email());
-        verify(repository, times(1)).findById(1L);
-        verify(repository, times(1)).save(any(User.class));
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getName()).isEqualTo(VALID_REQUEST.name());
+        assertThat(captor.getValue().getEmail()).isEqualTo(VALID_REQUEST.email());
+        assertThat(captor.getValue().getPhone()).isEqualTo(VALID_REQUEST.phone());
+        assertThat(captor.getValue().getBirthDate()).isEqualTo(VALID_REQUEST.birthDate());
     }
 
     @Test
-    void shouldThrowWhenUserNotFound() {
-        when(messageResolver.resolve(any(), any())).thenReturn("error message");
-        var request = new UpdateUserRequestV1("John Updated", "john.updated@example.com", null, LocalDate.of(1990, 1, 1));
+    void givenExistingUser_whenExecute_thenPreservesPasswordRoleAndActiveFromExisting(){
+        var existing = UserTestBuilder.aUser().withId(EXISTING_ID).withRole(UserRole.ADMIN).withActive(false).build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(existing));
 
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        updateUser.execute(EXISTING_ID, VALID_REQUEST);
 
-        assertThrows(DomainException.class, () -> updateUser.execute(1L, request));
-        verify(repository, never()).save(any(User.class));
+
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getPassword()).isEqualTo(existing.getPassword());
+        assertThat(captor.getValue().getRole()).isEqualTo(UserRole.ADMIN);
+        assertThat(captor.getValue().isActive()).isFalse();
     }
 
     @Test
-    void shouldThrowWhenNameIsInvalid() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        var existing = User.reconstitute(1L, "John Doe", "john@example.com", "hashedPassword", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true);
-        var request = new UpdateUserRequestV1("J", "john@example.com", null, LocalDate.of(1990, 1, 1));
+    void givenExistingUser_whenExecute_thenValidatesRequestFieldsBeforeSaving(){
+        var existing = UserTestBuilder.aUser().withId(EXISTING_ID).build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(existing));
 
-        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        updateUser.execute(EXISTING_ID, VALID_REQUEST);
 
-        assertThrows(DomainException.class, () -> updateUser.execute(1L, request));
-        verify(repository, never()).save(any(User.class));
+        verify(validator).validate(
+                VALID_REQUEST.name(),
+                VALID_REQUEST.email(),
+                VALID_REQUEST.phone(),
+                VALID_REQUEST.birthDate()
+        );
+    }
+
+    @Test
+    void givenValidatorRejectsRequest_whenExecute_thenPropagatesExceptionsAndNeverSaves(){
+        var existing = UserTestBuilder.aUser().withId(EXISTING_ID).build();
+        when(repository.findById(EXISTING_ID)).thenReturn(Optional.of(existing));
+        doThrow(new RuntimeException("invalid")).when(validator).validate(anyString(), anyString(), any(), any());
+
+        assertThatExceptionOfType(RuntimeException.class)
+                .isThrownBy(() -> updateUser.execute(EXISTING_ID, VALID_REQUEST));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void givenNonExistingUser_whenExecute_thenThrowsUserNotFoundException(){
+        when(repository.findById(MISSING_ID)).thenReturn(Optional.empty());
+        when(messageResolver.resolve("user.not.found", MISSING_ID)).thenReturn("user not found");
+
+        assertThatExceptionOfType(UserNotFoundException.class)
+                .isThrownBy(() -> updateUser.execute(MISSING_ID, VALID_REQUEST))
+                .withMessage("user not found");
+        verify(repository, never()).save(any());
     }
 }

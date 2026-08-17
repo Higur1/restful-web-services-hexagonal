@@ -1,69 +1,75 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
-import io.github.higur.restful_web_services.domain.user.entities.User;
-import io.github.higur.restful_web_services.domain.user.enums.UserRole;
-import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
+import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
+import io.github.higur.restful_web_services.testsupport.builders.UserTestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class GetAllUsersTest {
+
     @Mock
     private UserRepository repository;
 
-    @InjectMocks
+    @Mock
     private GetAllUsers getAllUsers;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        getAllUsers = new GetAllUsers(repository);
     }
 
     @Test
-    void shouldReturnPagedUsers() {
-        var users = List.of(
-                User.reconstitute(1L, "John Doe", "john@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1), UserRole.USER, true),
-                User.reconstitute(2L, "Jane Doe", "jane@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1992, 5, 10), UserRole.USER, true)
-        );
+    void givenUsersInRepository_whenExecute_thenReturnsMappedSummaryContent() {
+        var user = UserTestBuilder.aUser().withId(1L).withName("Carlos").build();
         var pageRequest = new PageRequest(0, 10);
-        var pageResult = new PageResult<>(users, 0, 10, 2L);
+        when(repository.findAll(pageRequest)).thenReturn(new PageResult<>(List.of(user), 0, 10, 1));
 
-        when(repository.findAll(any(PageRequest.class))).thenReturn(pageResult);
+        var result = getAllUsers.execute(pageRequest);
 
-        var response = getAllUsers.execute(pageRequest);
-
-        assertNotNull(response);
-        assertEquals(2, response.getContent().size());
-        assertEquals(0, response.getPage());
-        assertEquals(10, response.getSize());
-        assertEquals(2L, response.getTotalElements());
-        assertEquals(1, response.getTotalPages());
-        verify(repository, times(1)).findAll(any(PageRequest.class));
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().getFirst().id()).isEqualTo(1L);
+        assertThat(result.getContent().getFirst().name()).isEqualTo("Carlos");
     }
 
     @Test
-    void shouldReturnEmptyPageWhenNoUsers() {
+    void givenRepositoryPageMetadata_whenExecute_thenPropagatesPageAndSizeFromRequest() {
+        var pageRequest = new PageRequest(2, 5);
+        when(repository.findAll(pageRequest)).thenReturn(new PageResult<>(List.of(), 2, 5, 0));
+
+        var result = getAllUsers.execute(pageRequest);
+
+        assertThat(result.getPage()).isEqualTo(2);
+        assertThat(result.getSize()).isEqualTo(5);
+    }
+
+    @Test
+    void givenRepositoryTotalElements_whenExecute_thenPropagatesTotalElements() {
         var pageRequest = new PageRequest(0, 10);
-        PageResult<User> pageResult = new PageResult<>(List.of(), 0, 10, 0L);
+        when(repository.findAll(pageRequest)).thenReturn(new PageResult<>(List.of(), 0, 10, 42));
 
-        when(repository.findAll(any())).thenReturn(pageResult);
+        var result = getAllUsers.execute(pageRequest);
 
-        var response = getAllUsers.execute(pageRequest);
+        assertThat(result.getTotalElements()).isEqualTo(42);
+    }
 
-        assertNotNull(response);
-        assertTrue(response.getContent().isEmpty());
-        assertEquals(0L, response.getTotalElements());
-        assertEquals(0, response.getTotalPages());
-        verify(repository, times(1)).findAll(any(PageRequest.class));
+    @Test
+    void givenEmptyRepository_whenExecute_thenReturnsEmptyContent() {
+        var pageRequest = new PageRequest(0, 10);
+        when(repository.findAll(pageRequest)).thenReturn(new PageResult<>(List.of(), 0, 10, 0));
+
+        var result = getAllUsers.execute(pageRequest);
+
+        assertThat(result.getContent()).isEmpty();
     }
 }

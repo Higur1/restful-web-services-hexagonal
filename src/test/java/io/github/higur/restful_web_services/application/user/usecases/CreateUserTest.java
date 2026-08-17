@@ -1,35 +1,43 @@
 package io.github.higur.restful_web_services.application.user.usecases;
 
 import io.github.higur.restful_web_services.application.user.dtos.request.CreateUserRequestV1;
-import io.github.higur.restful_web_services.domain.shared.exceptions.DomainException;
-import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.shared.security.PasswordHasher;
 import io.github.higur.restful_web_services.domain.user.entities.User;
 import io.github.higur.restful_web_services.domain.user.enums.UserRole;
 import io.github.higur.restful_web_services.domain.user.repositories.UserRepository;
 import io.github.higur.restful_web_services.domain.user.validators.UserValidator;
+import io.github.higur.restful_web_services.testsupport.builders.UserTestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
-import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class CreateUserTest {
 
+    private static final CreateUserRequestV1 VALID_REQUEST = new CreateUserRequestV1(
+            "John Doe",
+            "john@example.com",
+            "plainPassword123",
+            "+5511912345678",
+            LocalDate.of(1990, 1, 1)
+    );
+
     @Mock
     private UserRepository repository;
 
     @Mock
-    private MessageResolver messageResolver;
+    private UserValidator validator;
 
     @Mock
     private PasswordHasher passwordHasher;
@@ -37,65 +45,71 @@ public class CreateUserTest {
     private CreateUser createUser;
 
     @BeforeEach
-    void setUp(){
-        var validator = new UserValidator(messageResolver);
+    void setUp() {
         createUser = new CreateUser(repository, validator, passwordHasher);
+        lenient().when(passwordHasher.hash(anyString())).thenReturn("hashedPassword123");
+        lenient().when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
-    void shouldCreateUserSuccessfully(){
-        var savedUser = User.reconstitute(
-                1L,
-                "John Doe",
-                "john@example.com",
-                "hashedPassword",
-                "(11) 99999-9999",
-                LocalDate.of(1990, 1, 1),
-                UserRole.USER,
-                true
-                );
+    void givenValidRequest_whenExecute_thenPasswordIsHashedBeforeSaving() {
+        createUser.execute(VALID_REQUEST);
 
-        when(passwordHasher.hash(any())).thenReturn("hashedPassword");
-        when(messageResolver.getCurrentLocale()).thenReturn(new Locale("pt", "BR"));
-        when(repository.save(any(User.class))).thenReturn(savedUser).thenReturn(savedUser);
+        verify(passwordHasher).hash("plainPassword123");
 
-        var request = new CreateUserRequestV1("John Doe", "john@example.com", "Password@123", "(11) 99999-9999", LocalDate.of(1990, 1, 1));
-        var response = createUser.execute(request);
-
-        assertNotNull(response);
-        assertEquals(1L, response.id());
-        assertEquals("John Doe", response.name());
-        assertEquals("john@example.com", response.email());
-        assertEquals(UserRole.USER, response.role());
-        assertTrue(response.active());
-        verify(repository, times(1)).save(any(User.class));
-        verify(passwordHasher, times(1)).hash(any());
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getPassword()).isEqualTo("hashedPassword123");
     }
 
     @Test
-    void shouldThrowWhenNameIsInvalid() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("J", "john@example.com", "Password@123", null, LocalDate.of(1990, 1, 1));
+    void givenValidRequest_whenExecute_thenUserIsSavedWithRoleUser() {
+        createUser.execute(VALID_REQUEST);
 
-        assertThrows(DomainException.class, () -> createUser.execute(request));
-        verify(repository, never()).save(any(User.class));
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getRole()).isEqualTo(UserRole.USER);
     }
 
     @Test
-    void shouldThrowWhenEmailIsInvalid() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("John Doe", "invalid-email", "Password@123", null, LocalDate.of(1990, 1, 1));
+    void givenValidRequest_whenExecute_thenValidatorIsCalledWithRequestFields(){
+        createUser.execute(VALID_REQUEST);
 
-        assertThrows(DomainException.class, () -> createUser.execute(request));
-        verify(repository, never()).save(any(User.class));
+        verify(validator).validate(
+                VALID_REQUEST.name(),
+                VALID_REQUEST.email(),
+                VALID_REQUEST.phone(),
+                VALID_REQUEST.birthDate()
+        );
     }
 
     @Test
-    void shouldThrowWhenUserIsUnderAge() {
-        when(messageResolver.resolve(any())).thenReturn("error message");
-        var request = new CreateUserRequestV1("John Doe", "john@example.com", "Password@123", null, LocalDate.now().minusYears(17));
+    void givenValidatorThrows_whenExecute_thenPropagatesExceptionAndNeverSaves() {
+        doThrow(new RuntimeException("invalid")).when(validator).validate(anyString(), anyString(), any(), any());
 
-        assertThrows(DomainException.class, () -> createUser.execute(request));
-        verify(repository, never()).save(any(User.class));
+        assertThatExceptionOfType(RuntimeException.class)
+                .isThrownBy(() -> createUser.execute(VALID_REQUEST));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void givenValidRequest_whenExecute_thenSavedUserHasRequestFields() {
+        createUser.execute(VALID_REQUEST);
+
+        var captor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getName()).isEqualTo(VALID_REQUEST.name());
+        assertThat(captor.getValue().getEmail()).isEqualTo(VALID_REQUEST.email());
+        assertThat(captor.getValue().getPhone()).isEqualTo(VALID_REQUEST.phone());
+        assertThat(captor.getValue().getBirthDate()).isEqualTo(VALID_REQUEST.birthDate());
+    }
+
+    @Test
+    void givenSavedUserWithId_whenExecute_thenResponseReflectsSavedUserId() {
+        when(repository.save(any(User.class))).thenReturn(UserTestBuilder.aUser().withId(5L).build());
+
+        var response = createUser.execute(VALID_REQUEST);
+
+        assertThat(response.id()).isEqualTo(5L);
     }
 }
