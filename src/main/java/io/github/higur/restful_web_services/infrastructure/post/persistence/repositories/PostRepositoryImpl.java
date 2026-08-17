@@ -3,6 +3,8 @@ package io.github.higur.restful_web_services.infrastructure.post.persistence.rep
 import io.github.higur.restful_web_services.domain.post.entities.Post;
 import io.github.higur.restful_web_services.domain.post.enums.PostStatus;
 import io.github.higur.restful_web_services.domain.post.repositories.PostRepository;
+import io.github.higur.restful_web_services.domain.shared.exceptions.UserNotFoundException;
+import io.github.higur.restful_web_services.domain.shared.i18n.MessageResolver;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageRequest;
 import io.github.higur.restful_web_services.domain.shared.pagination.PageResult;
 import io.github.higur.restful_web_services.infrastructure.post.persistence.mappers.PostEntityMapper;
@@ -14,16 +16,19 @@ public class PostRepositoryImpl implements PostRepository {
 
     private final SpringPostRepository springPostRepository;
     private final SpringUserRepository springUserRepository;
+    private final MessageResolver messageResolver;
 
-    public PostRepositoryImpl(SpringPostRepository springPostRepository, SpringUserRepository springUserRepository) {
+    public PostRepositoryImpl(SpringPostRepository springPostRepository, SpringUserRepository springUserRepository, MessageResolver messageResolver) {
         this.springPostRepository = springPostRepository;
         this.springUserRepository = springUserRepository;
+        this.messageResolver = messageResolver;
     }
 
     @Override
     public Post save(Post post) {
-        var authorEntity = springUserRepository.findById(post.getAuthor().getId())
-                .orElseThrow(() -> new RuntimeException("Author not found"));
+        var authorId = post.getAuthor().getId();
+        var authorEntity = springUserRepository.findById(authorId)
+                .orElseThrow(() -> new UserNotFoundException(messageResolver.resolve("user.not.found", authorId)));
 
         var entity = PostEntityMapper.toEntity(post, authorEntity);
         return PostEntityMapper.toDomain(springPostRepository.save(entity));
@@ -47,7 +52,7 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public PageResult<Post> findByAuthorId(Long authorId, PageRequest pageRequest) {
         var pageable = org.springframework.data.domain.PageRequest.of(
-          pageRequest.getPage(), pageRequest.getSize()
+                pageRequest.getPage(), pageRequest.getSize()
         );
         var page = springPostRepository.findByAuthorIdAndStatusOrderByCreatedAtDesc(authorId, PostStatus.ACTIVE, pageable);
         var content = page.getContent().stream()

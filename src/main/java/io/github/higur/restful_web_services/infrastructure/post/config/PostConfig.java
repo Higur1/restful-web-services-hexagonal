@@ -61,13 +61,14 @@ public class PostConfig {
     @Bean
     public PostRepository postRepository(
             SpringPostRepository springPostRepository,
-            SpringUserRepository springUserRepository
-    ){
-        return new PostRepositoryImpl(springPostRepository, springUserRepository);
+            SpringUserRepository springUserRepository,
+            MessageResolver messageResolver
+    ) {
+        return new PostRepositoryImpl(springPostRepository, springUserRepository, messageResolver);
     }
 
     @Bean
-    public PostModelAssemblerV1 postModelAssemblerV1(){
+    public PostModelAssemblerV1 postModelAssemblerV1() {
         return new PostModelAssemblerV1();
     }
 }
