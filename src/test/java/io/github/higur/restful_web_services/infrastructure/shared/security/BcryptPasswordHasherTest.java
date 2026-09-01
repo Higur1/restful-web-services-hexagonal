@@ -41,17 +41,19 @@ public class BcryptPasswordHasherTest {
     void givenMatchingRawAndHashedPassword_whenMatches_thenReturnsTrue() {
         when(passwordEncoder.matches(RAW_PASSWORD, HASHED_PASSWORD)).thenReturn(true);
 
-        var result = passwordEncoder.matches(RAW_PASSWORD, HASHED_PASSWORD);
+        var result = bcryptPasswordHasher.matches(RAW_PASSWORD, HASHED_PASSWORD);
 
         assertThat(result).isTrue();
+        verify(passwordEncoder).matches(RAW_PASSWORD, HASHED_PASSWORD);
     }
 
     @Test
     void givenNonMatchingRawAndHashedPassword_whenMatches_thenReturnsFalse() {
         when(passwordEncoder.matches(RAW_PASSWORD, HASHED_PASSWORD)).thenReturn(false);
 
-        var result = passwordEncoder.matches(RAW_PASSWORD, HASHED_PASSWORD);
+        var result = bcryptPasswordHasher.matches(RAW_PASSWORD, HASHED_PASSWORD);
 
         assertThat(result).isFalse();
+        verify(passwordEncoder).matches(RAW_PASSWORD, HASHED_PASSWORD);
     }
 }
