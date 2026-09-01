@@ -28,6 +28,11 @@ public class UserMapperV1Test {
     }
 
     @Test
+    void constructorShouldBeInstantiable() {
+        assertThat(new UserMapperV1()).isNotNull();
+    }
+
+    @Test
     void givenUser_whenToDetailResponse_thenMapsAllFields() {
         var response = UserMapperV1.toDetailResponse(user);
 

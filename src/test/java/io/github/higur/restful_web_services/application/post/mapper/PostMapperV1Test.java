@@ -32,6 +32,11 @@ public class PostMapperV1Test {
     }
 
     @Test
+    void constructorShouldBeInstantiable() {
+        assertThat(new PostMapperV1()).isNotNull();
+    }
+
+    @Test
     void givenPost_whenToDetailResponse_thenMapsAllFields() {
         var response = PostMapperV1.toDetailResponse(post);
 

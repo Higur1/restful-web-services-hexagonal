@@ -21,6 +21,11 @@ public class UserMapperV2Test {
     private static final UserRole ROLE = UserRole.ADMIN;
 
     @Test
+    void constructorShouldBeInstantiable() {
+        assertThat(new UserMapperV2()).isNotNull();
+    }
+
+    @Test
     void givenTwoWordName_whenToDetailResponse_thenSplitsIntoFirstAndLastName() {
         var response = UserMapperV2.toDetailResponse(detailResponseV1("John Doe"));
 

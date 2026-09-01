@@ -20,6 +20,11 @@ public class UserEntityMapperTest {
     private static final UserRole ROLE = UserRole.ADMIN;
 
     @Test
+    void constructorShouldBeInstantiable() {
+        assertThat(new UserEntityMapper()).isNotNull();
+    }
+
+    @Test
     void givenUser_whenToEntity_thenMapsAllFields() {
         var user = UserTestBuilder.aUser()
                 .withId(ID)

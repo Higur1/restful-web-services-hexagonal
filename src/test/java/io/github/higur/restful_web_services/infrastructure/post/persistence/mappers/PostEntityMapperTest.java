@@ -49,6 +49,11 @@ public class PostEntityMapperTest {
     }
 
     @Test
+    void constructorShouldBeInstantiable() {
+        assertThat(new PostEntityMapper()).isNotNull();
+    }
+
+    @Test
     void givenPostEntity_whenToDomain_thenMapsAllFieldsAndAuthorViaUserEntityMapper() {
         var authorEntity = new UserEntity(
                 2L, "John",
