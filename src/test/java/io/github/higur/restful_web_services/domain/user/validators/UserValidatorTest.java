@@ -58,6 +58,20 @@ public class UserValidatorTest {
     }
 
     @Test
+    void givenBlankName_whenValidate_thenThrowsValidationExceptionWithNameViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate("   ", VALID_EMAIL, null, VALID_BIRTH_DATE), "name"
+        );
+    }
+
+    @Test
+    void givenNullEmail_whenValidate_thenThrowsValidationExceptionWithEmailViolation() {
+        assertSingleFieldViolation(
+                () -> validator.validate(VALID_NAME, null, null, VALID_BIRTH_DATE), "email"
+        );
+    }
+
+    @Test
     void givenBlankEmail_whenValidate_thenThrowsValidationExceptionWithEmailViolation() {
         assertSingleFieldViolation(
                 () -> validator.validate(VALID_NAME, " ", null, VALID_BIRTH_DATE), "email"
@@ -74,6 +88,12 @@ public class UserValidatorTest {
     @Test
     void givenNullPhone_whenValidate_thenDoesNotThrow() {
         assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, null, VALID_BIRTH_DATE))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenBlankPhone_whenValidate_thenDoesNotThrow() {
+        assertThatCode(() -> validator.validate(VALID_NAME, VALID_EMAIL, "   ", VALID_BIRTH_DATE))
                 .doesNotThrowAnyException();
     }
 
