@@ -18,3 +18,5 @@ jobs:
           distribution: 'temurin'
       - name: Run tests
         run: mvn test
+        env:
+          JWT_KEY: ci-only-test-key-with-at-least-32-characters
